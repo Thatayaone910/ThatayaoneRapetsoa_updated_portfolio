@@ -262,6 +262,68 @@
     .cert-list{ max-height:150px; border-right:0; border-bottom:1px solid var(--line); padding:0 0 8px; }
   }
 
+  /* ---------- JOURNEY REEL ---------- */
+  .window[data-app="journey"] .window-body{ padding:0; display:flex; flex-direction:column; overflow:hidden; }
+  .journey-wrap{ display:flex; flex-direction:column; height:100%; min-height:320px; background:#0b0d11; }
+  .journey-stage{ position:relative; flex:1; min-height:220px; overflow:hidden; background:#0b0d11; }
+  .journey-slide{
+    position:absolute; inset:0; opacity:0; transform:translateX(10px);
+    transition:opacity .35s ease, transform .35s ease; pointer-events:none;
+    display:flex; flex-direction:column; padding:14px 16px 8px; gap:10px;
+  }
+  .journey-slide.active{ opacity:1; transform:translateX(0); pointer-events:auto; }
+  .journey-photo{
+    flex:1; min-height:140px; display:flex; align-items:center; justify-content:center;
+    background:radial-gradient(ellipse at 50% 30%, rgba(159,208,255,.05), transparent 70%), #070809;
+    border:1px solid var(--line); border-radius:4px; overflow:hidden; padding:10px;
+  }
+  .journey-photo img{
+    max-width:100%; max-height:min(42vh, 340px); width:auto; height:auto;
+    object-fit:contain; object-position:center; display:block; border-radius:2px;
+    filter:saturate(.96) contrast(1.02) brightness(.98);
+    box-shadow:0 10px 28px rgba(0,0,0,.45);
+  }
+  .journey-caption{ padding:0 2px; max-width:720px; }
+  .journey-kicker{
+    display:inline-block; font-size:10px; letter-spacing:.16em; text-transform:uppercase;
+    color:#8fd19e; background:rgba(143,209,158,.08); border:1px solid rgba(143,209,158,.22);
+    padding:3px 8px; border-radius:3px; margin-bottom:8px;
+  }
+  .journey-caption h3{
+    margin:0 0 5px; font-size:20px; line-height:1.2;
+    color:#f3f1ea; text-transform:none; letter-spacing:.01em;
+  }
+  .journey-caption p{ margin:0 0 5px; font-size:12px; line-height:1.6; color:rgba(233,231,224,.9); }
+  .journey-meta{ font-size:10.5px; color:var(--accent); font-family:'JetBrains Mono',monospace; }
+  .journey-badge{
+    position:absolute; top:10px; right:16px; z-index:2;
+    font-size:10px; color:rgba(233,231,224,.6); background:rgba(8,10,12,.72);
+    border:1px solid rgba(255,255,255,.12); padding:4px 8px; border-radius:3px;
+    font-family:'JetBrains Mono',monospace; pointer-events:none;
+  }
+  .journey-controls{
+    display:flex; align-items:center; gap:10px; padding:10px 14px;
+    border-top:1px solid var(--line); background:#0b0d11; flex-wrap:wrap;
+  }
+  .journey-btn{
+    background:rgba(255,255,255,.05); border:1px solid var(--line); color:var(--fg);
+    padding:6px 10px; border-radius:3px; cursor:pointer;
+    font-family:'JetBrains Mono',monospace; font-size:11px;
+  }
+  .journey-btn:hover{ background:rgba(255,255,255,.1); }
+  .journey-btn.play{ border-color:rgba(159,208,255,.35); color:var(--accent); min-width:74px; }
+  .journey-progress{ flex:1; min-width:120px; height:4px; background:rgba(255,255,255,.1); border-radius:3px; overflow:hidden; cursor:pointer; }
+  .journey-bar{ height:100%; width:0%; background:linear-gradient(90deg,#9fd0ff,#8fd19e); transition:width .2s linear; }
+  .journey-count{ font-size:10.5px; color:var(--muted); white-space:nowrap; }
+  .journey-dots{ display:flex; gap:5px; align-items:center; }
+  .journey-dot{ width:7px; height:7px; border-radius:50%; background:rgba(255,255,255,.18); border:0; padding:0; cursor:pointer; }
+  .journey-dot.active{ background:var(--accent); transform:scale(1.2); }
+  @media (max-width:620px){
+    .journey-slide{ padding:10px 10px 6px; }
+    .journey-photo img{ max-height:34vh; }
+    .journey-caption p{ font-size:11.5px; }
+  }
+
   .tabs{ display:flex; gap:4px; border-bottom:1px solid var(--line); margin:0 0 12px; }
   .tabs button{
     background:transparent; border:0; border-bottom:2px solid transparent;
@@ -492,6 +554,7 @@
       <button class="dicon" data-app="projects"><span class="glyph">📁</span><span>Projects</span></button>
       <button class="dicon" data-app="certificates"><span class="glyph">🏅</span><span>Certificates</span></button>
       <button class="dicon" data-app="hackathons"><span class="glyph">🏆</span><span>Hackathons</span></button>
+      <button class="dicon" data-app="journey"><span class="glyph">🎬</span><span>My Journey</span></button>
       <button class="dicon" data-app="resume"><span class="glyph">📄</span><span>Resume</span></button>
       <button class="dicon" data-app="about"><span class="glyph">👤</span><span>About Me</span></button>
       <button class="dicon" data-app="contact"><span class="glyph">✉</span><span>Contact</span></button>
@@ -534,6 +597,7 @@
       <button class="rail-btn" data-app="projects">📁 &nbsp; Projects</button>
       <button class="rail-btn" data-app="certificates">🏅 &nbsp; Certificates</button>
       <button class="rail-btn" data-app="hackathons">🏆 &nbsp; Hackathons</button>
+      <button class="rail-btn" data-app="journey">🎬 &nbsp; My Journey</button>
       <button class="rail-btn" data-app="resume">📄 &nbsp; Resume / CV</button>
       <button class="rail-btn" data-app="contact">✉ &nbsp; Contact</button>
       <button class="rail-btn" data-app="terminal">&gt;_ &nbsp; Terminal</button>
@@ -547,7 +611,8 @@
         <button class="app-item" data-app="skills"><span class="ai">⚙</span><span>Skills<span class="ad">Technical toolkit</span></span></button>
         <button class="app-item" data-app="projects"><span class="ai">📁</span><span>Projects<span class="ad">PerfPilot, PetStore API Automation and more</span></span></button>
         <button class="app-item" data-app="certificates"><span class="ai">🏅</span><span>Certificates<span class="ad">Slide viewer with the actual documents</span></span></button>
-        <button class="app-item" data-app="hackathons"><span class="ai">🏆</span><span>Hackathons<span class="ad">Sebaka 2nd place, Google, ZINDI and more</span></span></button>
+        <button class="app-item" data-app="hackathons"><span class="ai">🏆</span><span>Hackathons<span class="ad">Sebaka 2nd place, Google & ZINDI and more</span></span></button>
+        <button class="app-item" data-app="journey"><span class="ai">🎬</span><span>My WTC Journey<span class="ad">Photo proof — teamwork, workshops and hackathons</span></span></button>
         <button class="app-item" data-app="resume"><span class="ai">📄</span><span>Resume / CV<span class="ad">Experience, education, certifications</span></span></button>
         <button class="app-item" data-app="contact"><span class="ai">✉</span><span>Contact<span class="ad">Email, phone, GitHub, LinkedIn</span></span></button>
         <button class="app-item" data-app="terminal"><span class="ai">&gt;_</span><span>Terminal<span class="ad">Type help to see commands</span></span></button>
@@ -566,6 +631,7 @@
     <button class="ctx-item" data-ctx="projects">📁 Open Projects</button>
     <button class="ctx-item" data-ctx="certificates">🏅 Certificates</button>
     <button class="ctx-item" data-ctx="hackathons">🏆 Hackathons</button>
+    <button class="ctx-item" data-ctx="journey">🎬 My WTC Journey</button>
     <button class="ctx-item" data-ctx="about">👤 About Me</button>
     <div class="ctx-sep"></div>
     <button class="ctx-item" data-ctx="refresh">↻ Refresh desktop</button>
@@ -622,11 +688,10 @@
 
   const HACKATHONS = [
     { name: 'Sebaka Hackathon', result: '2nd place', note: 'PerfPilot — an AI-assisted performance engineering platform. Our team placed second.' },
-    { name: 'Google Hackathon', result: 'Participated', note: 'Team-based build — took an idea through to a working prototype.' },
-    { name: 'ZINDI Hackathon', result: 'Participated', note: 'Collaborative hackathon focused on solving a problem under time pressure.' },
-    { name: 'Mukuru Hackathon', result: 'Participated', note: 'Team hackathon experience.' },
-    { name: 'Grok Space XSI Hackathon', result: 'Participated', note: 'Team hackathon experience.' },
-    { name: 'WISE x Cisco Hackathon', result: 'Participated', note: 'Team hackathon experience.' }
+    { name: 'Google & ZINDI Hackathon', result: 'Participated', note: 'Collaborative hackathon where we worked as a team to solve a problem under time pressure and build a working solution.' },
+    { name: 'Mukuru Hackathon', result: 'Participated', note: 'Team hackathon focused on building and problem-solving together.' },
+    { name: 'Grok Space XSI Hackathon', result: 'Participated', note: 'Team hackathon experience under tight time pressure.' },
+    { name: 'WISE x Cisco Hackathon', result: 'Participated', note: 'Team hackathon experience focused on collaboration and practical problem solving.' }
   ];
 
   const PROJECTS = [
@@ -727,6 +792,52 @@
     ...PENDING_CERTS.map(p => ({ ...p, kind: 'pending', group: 'Alison — certificate pending' }))
   ];
 
+  // Photo proof / journey reel — real moments from my WeThinkCode_ journey.
+  const JOURNEY_SLIDES = [
+    {
+      file: './journey_week1.jpg',
+      kicker: 'Chapter 01 // boot sequence',
+      title: 'First week on campus',
+      text: 'The start of my WeThinkCode_ journey. New environment, new people, new problems to solve — and the first lesson: you learn faster when you learn together.',
+      meta: 'WeThinkCode_ · first week on campus'
+    },
+    {
+      file: './journey_python_workshop.jpg',
+      kicker: 'Chapter 02 // learning mode',
+      title: 'Workshops & self-study',
+      text: 'Workshops and self-study sessions helped turn confusion into momentum. Showing up, asking questions and practicing with others made the hard concepts stick.',
+      meta: 'Python workshop / self-study'
+    },
+    {
+      file: './journey_mukuru.jpg',
+      kicker: 'Chapter 03 // team up',
+      title: 'Mukuru hackathon teamwork',
+      text: 'Hackathons taught me that good software is rarely a solo sport. Ideas get better when people debug, challenge and build on each other\'s strengths.',
+      meta: 'Mukuru Hackathon · teamwork & collaboration'
+    },
+    {
+      file: './journey_grok.jpg',
+      kicker: 'Chapter 04 // build under pressure',
+      title: 'Grok Space XSI hackathon',
+      text: 'Fast deadline. Real pressure. Lots of "why is this not working?" moments. The fun part is turning chaos into a working demo with a team that has your back.',
+      meta: 'Grok Space XSI Hackathon'
+    },
+    {
+      file: './journey_google_zindi.jpg',
+      kicker: 'Chapter 05 // collab energy',
+      title: 'Google & ZINDI hackathon',
+      text: 'Another room, another challenge, same formula: communicate, split the problem, test ideas, and keep shipping. Collaboration is the real multiplier.',
+      meta: 'Google & ZINDI Hackathon · one hackathon'
+    },
+    {
+      file: './journey_sebaka.jpg',
+      kicker: 'Chapter 06 // shipped it',
+      title: 'Sebaka hackathon — 2nd place',
+      text: 'PerfPilot placed 2nd at the Sebaka Hackathon. Proud moment, but the bigger win was the team process: plan, build, test, explain, improve. That\'s the engineer I\'m becoming.',
+      meta: 'Sebaka Hackathon · 2nd place · PerfPilot'
+    }
+  ];
+
   const esc = (s) => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
   /* =====================================================================
@@ -798,7 +909,7 @@
           ${EXPERIENCE.map(e => `<div class="entry"><div class="head">${esc(e.role)}</div><div class="sub">${esc(e.org)} · ${esc(e.period)}</div><ul>${e.bullets.map(b => `<li>${esc(b)}</li>`).join('')}</ul></div>`).join('')}
           <div class="divider"></div>
           <p class="muted" style="font-size:11px">Volunteer Tutor — Matlhogonolo Community Outreach, March 2022 – October 2022</p>
-          <p class="muted" style="font-size:11px">Also took part in six hackathons, including Sebaka (2nd place), Google, ZINDI, Mukuru, Grok Space XSI and WISE x Cisco.</p>
+          <p class="muted" style="font-size:11px">Also took part in five hackathons, including Sebaka (2nd place), Google & ZINDI, Mukuru, Grok Space XSI and WISE x Cisco.</p>
         </div>
         <div class="tabpanel" data-panel="education">
           ${EDUCATION.map(([d,s]) => `<div class="entry"><div class="head">${esc(d)}</div><div class="sub">${esc(s)}</div></div>`).join('')}
@@ -854,7 +965,38 @@
             </div>`).join('')}
         </div>
         <div class="divider"></div>
-        <p class="muted" style="font-size:11px">For the PerfPilot build and my role in it, open the Projects folder.</p>`
+        <button class="btn" data-app="journey">▶ Play my WTC journey</button>
+        <p class="muted" style="font-size:11px">Photo proof and a nerdy little story about teamwork, workshops and hackathons.</p>`
+    },
+
+    journey: {
+      title: 'My WTC Journey — reel.mp4', icon: '🎬', w: 720, h: 620,
+      render: () => `
+        <div class="journey-wrap">
+          <div class="journey-stage">
+            <div class="journey-badge">WTC JOURNEY // TEAMWORK_LOG</div>
+            ${JOURNEY_SLIDES.map((s, i) => `
+              <figure class="journey-slide${i === 0 ? ' active' : ''}" data-journey-slide="${i}">
+                <div class="journey-photo"><img src="${esc(s.file)}" alt="${esc(s.title)}" loading="lazy"></div>
+                <figcaption class="journey-caption">
+                  <div class="journey-kicker">${esc(s.kicker)}</div>
+                  <h3>${esc(s.title)}</h3>
+                  <p>${esc(s.text)}</p>
+                  <div class="journey-meta">${esc(s.meta)}</div>
+                </figcaption>
+              </figure>`).join('')}
+          </div>
+          <div class="journey-controls">
+            <button class="journey-btn" data-journey="prev">‹ Prev</button>
+            <button class="journey-btn play" data-journey="play">❚❚ Pause</button>
+            <button class="journey-btn" data-journey="next">Next ›</button>
+            <div class="journey-progress" data-journey="progress" aria-label="Journey progress"><div class="journey-bar" id="journeyBar"></div></div>
+            <span class="journey-count" id="journeyCount">1 / ${JOURNEY_SLIDES.length}</span>
+            <div class="journey-dots">
+              ${JOURNEY_SLIDES.map((_, i) => `<button class="journey-dot${i === 0 ? ' active' : ''}" data-journey-dot="${i}" aria-label="Go to slide ${i + 1}"></button>`).join('')}
+            </div>
+          </div>
+        </div>`
     },
 
     contact: {
@@ -883,7 +1025,8 @@
           <button class="app-item" data-app="projects"><span class="ai">📁</span><span>Projects<span class="ad">5 software projects</span></span></button>
           <button class="app-item" data-app="resume"><span class="ai">📄</span><span>Resume<span class="ad">CV, experience and education</span></span></button>
           <button class="app-item" data-app="certificates"><span class="ai">🏅</span><span>Certificates<span class="ad">Slide viewer with the actual documents</span></span></button>
-          <button class="app-item" data-app="hackathons"><span class="ai">🏆</span><span>Hackathons<span class="ad">Sebaka, Google, ZINDI and more</span></span></button>
+          <button class="app-item" data-app="hackathons"><span class="ai">🏆</span><span>Hackathons<span class="ad">Sebaka, Google & ZINDI and more</span></span></button>
+          <button class="app-item" data-app="journey"><span class="ai">🎬</span><span>My WTC Journey<span class="ad">Photo proof, workshops and teamwork</span></span></button>
           <button class="app-item" data-app="about"><span class="ai">👤</span><span>About Me<span class="ad">Profile and background</span></span></button>
           <button class="app-item" data-app="contact"><span class="ai">✉</span><span>Contact<span class="ad">Email, phone and social links</span></span></button>
         </div>
@@ -940,6 +1083,50 @@
   }
 
   /* =====================================================================
+     JOURNEY REEL (video-ish slideshow)
+     ===================================================================== */
+  function showJourneySlide(el, index, restartTimer) {
+    const slides = el.querySelectorAll('[data-journey-slide]');
+    const dots = el.querySelectorAll('[data-journey-dot]');
+    const total = slides.length;
+    if (!total) return;
+    const i = ((index % total) + total) % total;
+    el.dataset.journey = String(i);
+    slides.forEach((s, n) => s.classList.toggle('active', n === i));
+    dots.forEach((d, n) => d.classList.toggle('active', n === i));
+    const count = el.querySelector('#journeyCount');
+    if (count) count.textContent = (i + 1) + ' / ' + total;
+    const bar = el.querySelector('#journeyBar');
+    if (bar) bar.style.width = (((i + 1) / total) * 100) + '%';
+    if (restartTimer && el._journeyPlaying) startJourney(el);
+  }
+
+  function startJourney(el) {
+    stopJourney(el);
+    el._journeyPlaying = true;
+    const btn = el.querySelector('[data-journey="play"]');
+    if (btn) btn.textContent = '❚❚ Pause';
+    el._journeyTimer = setInterval(() => {
+      showJourneySlide(el, Number(el.dataset.journey || 0) + 1, false);
+    }, 3600);
+  }
+
+  function stopJourney(el) {
+    if (el._journeyTimer) { clearInterval(el._journeyTimer); el._journeyTimer = null; }
+  }
+
+  function toggleJourney(el) {
+    if (el._journeyPlaying) {
+      el._journeyPlaying = false;
+      stopJourney(el);
+      const btn = el.querySelector('[data-journey="play"]');
+      if (btn) btn.textContent = '▶ Play';
+    } else {
+      startJourney(el);
+    }
+  }
+
+  /* =====================================================================
      WINDOW MANAGER
      ===================================================================== */
   const windows = new Map();
@@ -977,7 +1164,7 @@
 
   function closeApp(id) {
     const el = windows.get(id);
-    if (el) el.remove();
+    if (el) { stopJourney(el); el.remove(); }
     windows.delete(id);
     const btn = taskButtonsEl.querySelector('[data-app="' + id + '"]');
     if (btn) btn.remove();
@@ -1023,6 +1210,7 @@
     wireWindow(el, id);
     focusWindow(id);
     if (id === 'certificates') showCertSlide(el, 0);
+    if (id === 'journey') { showJourneySlide(el, 0, false); startJourney(el); }
     if (id === 'terminal') setTimeout(() => el.querySelector('#termInput')?.focus(), 40);
   }
 
@@ -1070,6 +1258,23 @@
       if (slide && el.contains(slide)) { showCertSlide(el, Number(slide.dataset.slide)); return; }
       const nav = e.target.closest('[data-cert-nav]');
       if (nav) { showCertSlide(el, Number(el.dataset.slide || 0) + (nav.dataset.certNav === 'next' ? 1 : -1)); return; }
+
+      const j = e.target.closest('[data-journey]');
+      if (j) {
+        const act = j.dataset.journey;
+        if (act === 'prev') showJourneySlide(el, Number(el.dataset.journey || 0) - 1, true);
+        if (act === 'next') showJourneySlide(el, Number(el.dataset.journey || 0) + 1, true);
+        if (act === 'play') toggleJourney(el);
+        if (act === 'progress') {
+          const rect = j.getBoundingClientRect();
+          const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+          showJourneySlide(el, Math.floor(ratio * JOURNEY_SLIDES.length), true);
+        }
+        return;
+      }
+      const dot = e.target.closest('[data-journey-dot]');
+      if (dot) { showJourneySlide(el, Number(dot.dataset.journeyDot), true); return; }
+
       const launch = e.target.closest('[data-app]');
       if (launch && launch !== el) openApp(launch.dataset.app);
     });
@@ -1181,6 +1386,7 @@
       '  projects     list of projects',
       '  certificates open the certificate slide viewer',
       '  hackathons   list of hackathons',
+      '  journey      play the WTC journey photo reel',
       '  resume       open the CV window',
       '  contact      email, phone and links',
       '  open <app>   open a window (about, skills, projects, certificates, hackathons, resume, contact, computer, terminal)',
@@ -1200,9 +1406,10 @@
     projects: () => PROJECTS.map((p, i) => (i + 1) + '. ' + p.name + ' — ' + p.meta),
     certificates: () => { openApp('certificates'); return ['Opening certificate viewer…']; },
     hackathons: () => HACKATHONS.map(h => h.name + ' — ' + h.result),
+    journey: () => { openApp('journey'); return ['Playing WTC journey reel… teamwork makes the dream compile.']; },
     resume: () => { openApp('resume'); return ['Opening resume…']; },
     contact: () => { openApp('contact'); return ['Opening contact card…']; },
-    ls: () => ['about.txt', 'skills.exe', 'projects/', 'certificates/', 'hackathons/', 'resume.pdf', 'contact.vcf', 'terminal.exe'],
+    ls: () => ['about.txt', 'skills.exe', 'projects/', 'certificates/', 'hackathons/', 'journey.mp4', 'resume.pdf', 'contact.vcf', 'terminal.exe'],
     date: () => [new Date().toString()],
     github: () => { window.open(ME.github, '_blank', 'noopener'); return ['Opening ' + ME.github]; },
     linkedin: () => { window.open(ME.linkedin, '_blank', 'noopener'); return ['Opening LinkedIn…']; },
