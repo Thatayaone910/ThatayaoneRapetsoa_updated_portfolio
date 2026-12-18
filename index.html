@@ -1,0 +1,1700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thatayaone Rapetsoa — Software Engineer</title>
+<link rel="icon" href="data:,">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap');
+
+  :root{
+    --void:#0a0b0d;
+    --floor-a:#111317;
+    --floor-b:#0a0b0d;
+    --bg:#08090b;
+    --fg:#e9e7e0;
+    --muted:#8b8f97;
+    --line:rgba(255,255,255,0.14);
+    --win-bg:#0d0f13;
+    --accent:#9fd0ff;
+    --accent-dim:rgba(159,208,255,0.14);
+  }
+
+  *{ box-sizing:border-box; }
+  html,body{
+    margin:0; padding:0; width:100%; height:100%;
+    background:var(--void);
+    overflow:hidden;
+    font-family:'Inter',sans-serif;
+  }
+  button{ font-family:inherit; }
+  a{ color:var(--accent); text-decoration:none; }
+  a:hover{ text-decoration:underline; }
+  ::selection{ background:rgba(159,208,255,0.28); }
+
+  /* ---------- INTRO ---------- */
+  #intro{
+    position:fixed; inset:0;
+    background:radial-gradient(ellipse 100% 80% at 50% 60%, var(--floor-a), var(--floor-b) 75%);
+    z-index:100;
+    transition:opacity .6s ease;
+  }
+  #intro.hide{ opacity:0; visibility:hidden; }
+  #intro canvas{ display:block; width:100%; height:100%; }
+
+  .loading{
+    position:absolute; left:50%; top:50%;
+    transform:translate(-50%,-50%);
+    color:rgba(245,241,234,0.35);
+    font-size:13px;
+    letter-spacing:0.02em;
+    transition:opacity .4s ease;
+    text-align:center;
+  }
+  .loading.hide{ opacity:0; }
+
+  .skip{
+    position:fixed; right:24px; bottom:24px;
+    z-index:10;
+    background:transparent;
+    border:1px solid rgba(255,255,255,0.16);
+    color:rgba(245,241,234,0.65);
+    font-family:'Inter',sans-serif;
+    font-size:13px;
+    padding:9px 16px;
+    border-radius:100px;
+    cursor:pointer;
+    transition:border-color .2s ease, color .2s ease, opacity .4s ease;
+  }
+  .skip:hover{ border-color:rgba(255,255,255,0.4); color:#fff; }
+  .skip.hide{ opacity:0; pointer-events:none; }
+
+  /* ---------- DESKTOP ---------- */
+  #site{
+    position:fixed; inset:0;
+    background:
+      radial-gradient(ellipse 70% 60% at 78% 28%, rgba(52,72,105,0.22), transparent 70%),
+      radial-gradient(ellipse 60% 50% at 22% 82%, rgba(84,58,92,0.18), transparent 70%),
+      radial-gradient(1px 1px at 8% 20%, rgba(255,255,255,0.5), transparent),
+      radial-gradient(1px 1px at 22% 65%, rgba(255,255,255,0.35), transparent),
+      radial-gradient(1px 1px at 60% 15%, rgba(255,255,255,0.4), transparent),
+      radial-gradient(1px 1px at 78% 40%, rgba(255,255,255,0.3), transparent),
+      radial-gradient(1px 1px at 40% 80%, rgba(255,255,255,0.3), transparent),
+      var(--bg);
+    color:var(--fg);
+    font-family:'JetBrains Mono', 'Courier New', monospace;
+    opacity:0;
+    transition:opacity .7s ease;
+    overflow:hidden;
+  }
+  #site.show{ opacity:1; }
+  #site.alt-wallpaper{
+    background:
+      radial-gradient(ellipse 70% 60% at 20% 25%, rgba(120,77,52,0.28), transparent 70%),
+      radial-gradient(ellipse 60% 50% at 82% 78%, rgba(52,92,86,0.22), transparent 70%),
+      radial-gradient(1px 1px at 12% 30%, rgba(255,255,255,0.45), transparent),
+      radial-gradient(1px 1px at 68% 70%, rgba(255,255,255,0.35), transparent),
+      #090a0c;
+  }
+
+  .desktop-icons{
+    position:absolute; left:16px; top:18px;
+    display:flex; flex-direction:column; gap:8px;
+    z-index:1;
+  }
+  .dicon{
+    width:86px; padding:8px 4px 6px;
+    display:flex; flex-direction:column; align-items:center; gap:5px;
+    background:transparent; border:1px solid transparent; border-radius:4px;
+    color:var(--fg); cursor:pointer;
+    transition:background .15s ease, border-color .15s ease;
+  }
+  .dicon:hover, .dicon:focus-visible{
+    background:rgba(159,208,255,0.10);
+    border-color:rgba(159,208,255,0.28);
+    outline:none;
+  }
+  .dicon .glyph{
+    width:38px; height:34px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:22px; line-height:1;
+    filter:drop-shadow(0 2px 4px rgba(0,0,0,.5));
+  }
+  .dicon span{ font-size:11px; text-align:center; color:var(--fg); opacity:0.9; line-height:1.25; }
+
+  .hero-center{
+    position:absolute; left:50%; top:42%;
+    transform:translate(-50%,-50%);
+    text-align:center; pointer-events:none;
+    width:min(760px, 62vw);
+  }
+  .hero-center h1{
+    font-family:'JetBrains Mono', monospace; font-weight:700;
+    font-size:clamp(26px, 4.4vw, 54px); letter-spacing:0.26em;
+    margin:0; color:var(--fg);
+    text-shadow:0 6px 30px rgba(0,0,0,.7);
+  }
+  .hero-center h2{
+    font-family:'JetBrains Mono', monospace; font-weight:400;
+    font-size:clamp(13px, 1.6vw, 18px); letter-spacing:0.5em;
+    margin:6px 0 18px; color:var(--muted);
+  }
+  .hero-center .role{
+    font-size:13px; letter-spacing:0.18em; color:var(--accent); margin-bottom:20px;
+  }
+  .hero-center .tagline{ font-size:13px; color:var(--muted); margin:5px 0; }
+  .hero-center .cursor{ display:inline-block; width:9px; height:15px; background:var(--fg); margin-left:4px; animation:blink 1.1s steps(1) infinite; vertical-align:-2px; }
+  @keyframes blink{ 50%{ opacity:0; } }
+
+  /* ---------- WINDOWS ---------- */
+  #windows{ position:absolute; inset:0 0 48px 0; z-index:5; pointer-events:none; }
+  .window{
+    position:absolute;
+    background:var(--win-bg);
+    border:1px solid rgba(255,255,255,0.18);
+    border-radius:6px;
+    box-shadow:0 24px 60px rgba(0,0,0,.6), 0 2px 8px rgba(0,0,0,.5);
+    display:flex; flex-direction:column;
+    overflow:hidden;
+    pointer-events:auto;
+    resize:both;
+    min-width:280px; min-height:170px;
+    animation:winIn .16s ease-out;
+  }
+  @keyframes winIn{ from{ opacity:0; transform:scale(.985); } to{ opacity:1; transform:scale(1); } }
+  .window.minimized{ display:none; }
+  .window.maximized{
+    left:0 !important; top:0 !important;
+    width:100% !important; height:100% !important;
+    border-radius:0; resize:none;
+  }
+  .titlebar{
+    height:34px; flex:0 0 34px;
+    display:flex; align-items:center; justify-content:space-between;
+    padding-left:11px;
+    background:linear-gradient(#15181d,#101216);
+    border-bottom:1px solid var(--line);
+    cursor:move; user-select:none;
+  }
+  .titlebar .title{ font-size:12px; letter-spacing:.03em; display:flex; align-items:center; gap:8px; }
+  .titlebar .title .mini{ font-size:14px; }
+  .titlebar .controls{ display:flex; height:100%; }
+  .titlebar .controls button{
+    width:38px; height:100%;
+    background:transparent; color:var(--muted);
+    border:0; border-left:1px solid var(--line);
+    font-size:14px; cursor:pointer;
+  }
+  .titlebar .controls button:hover{ background:rgba(255,255,255,.08); color:var(--fg); }
+  .titlebar .controls button[data-act="close"]:hover{ background:#c0392b; color:#fff; }
+  .window-body{
+    padding:14px 16px 16px;
+    font-size:12.5px; line-height:1.65;
+    overflow:auto; flex:1;
+    scrollbar-width:thin;
+    scrollbar-color:rgba(255,255,255,.22) transparent;
+  }
+  .window-body h3{
+    font-size:12px; letter-spacing:.16em; margin:0 0 10px;
+    color:var(--fg); text-transform:uppercase;
+  }
+  .window-body h4{ font-size:12px; margin:16px 0 6px; color:var(--accent); }
+  .window-body p{ margin:0 0 10px; color:rgba(233,231,224,.9); }
+  .window-body .muted{ color:var(--muted); }
+  .window-body .title{ font-weight:700; letter-spacing:.05em; margin-bottom:8px; }
+  .tags{ color:var(--muted); font-size:11.5px; }
+  .chip{
+    display:inline-block; padding:2px 7px; margin:2px 3px 2px 0;
+    border:1px solid rgba(255,255,255,.16); border-radius:3px;
+    color:var(--fg); font-size:11px; background:rgba(255,255,255,.03);
+  }
+  .chip.accent{ border-color:rgba(159,208,255,.35); color:var(--accent); }
+  .divider{ height:1px; background:var(--line); margin:12px 0; }
+
+  .kv{ display:grid; grid-template-columns:88px 1fr; gap:4px 10px; font-size:12px; }
+  .kv dt{ color:var(--muted); }
+  .kv dd{ margin:0; overflow-wrap:anywhere; }
+
+  .lang-list{ display:flex; flex-wrap:wrap; gap:3px; margin:2px 0 4px; }
+  .lang-list .chip{ border-color:rgba(159,208,255,.35); color:var(--accent); }
+
+  /* ---------- CERTIFICATE VIEWER ---------- */
+  .window[data-app="certificates"] .window-body{ display:flex; flex-direction:column; overflow:hidden; }
+  .cert-layout{ display:grid; grid-template-columns:196px 1fr; gap:12px; height:100%; min-height:320px; }
+  .cert-list{ overflow:auto; border-right:1px solid var(--line); padding-right:8px; }
+  .cert-group{
+    font-size:9.5px; letter-spacing:.12em; text-transform:uppercase;
+    color:var(--muted); padding:10px 6px 5px; line-height:1.35;
+  }
+  .cert-item{
+    display:flex; gap:8px; align-items:flex-start; width:100%;
+    padding:7px 8px; margin-bottom:3px; border:1px solid transparent; border-radius:3px;
+    background:transparent; color:var(--fg); text-align:left; cursor:pointer;
+    font-family:'JetBrains Mono',monospace; font-size:11px; line-height:1.35;
+  }
+  .cert-item:hover{ background:rgba(255,255,255,.06); }
+  .cert-item.active{ background:rgba(159,208,255,.12); border-color:rgba(159,208,255,.3); }
+  .cert-item .ci{ color:var(--accent); flex:0 0 12px; }
+  .cert-item small{ display:block; color:var(--muted); font-size:9.5px; margin-top:2px; }
+  .cert-stage{ display:flex; flex-direction:column; min-width:0; min-height:0; }
+  .cert-toolbar{ display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+  .cert-nav, .cert-open{
+    padding:5px 9px; border:1px solid var(--line); border-radius:3px;
+    background:rgba(255,255,255,.04); color:var(--fg); cursor:pointer;
+    font-family:'JetBrains Mono',monospace; font-size:10.5px; text-decoration:none;
+  }
+  .cert-nav:hover, .cert-open:hover{ background:rgba(255,255,255,.1); text-decoration:none; }
+  .cert-open{ margin-left:auto; border-color:rgba(159,208,255,.35); color:var(--accent); }
+  .cert-count{ font-size:10.5px; color:var(--muted); white-space:nowrap; }
+  .cert-view{
+    flex:1; min-height:200px; background:#050607;
+    border:1px solid var(--line); border-radius:3px; overflow:hidden;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .cert-view iframe{ width:100%; height:100%; border:0; display:block; }
+  .cert-view img{ max-width:100%; max-height:100%; object-fit:contain; display:block; }
+  .cert-empty{ padding:24px; text-align:center; color:var(--muted); font-size:11.5px; line-height:1.7; }
+  .cert-caption{ margin-top:8px; font-size:10.5px; color:var(--muted); line-height:1.5; }
+  .cert-caption strong{ color:var(--fg); font-size:11.5px; }
+  @media (max-width:620px){
+    .cert-layout{ grid-template-columns:1fr; }
+    .cert-list{ max-height:150px; border-right:0; border-bottom:1px solid var(--line); padding:0 0 8px; }
+  }
+
+  .tabs{ display:flex; gap:4px; border-bottom:1px solid var(--line); margin:0 0 12px; }
+  .tabs button{
+    background:transparent; border:0; border-bottom:2px solid transparent;
+    color:var(--muted); padding:6px 10px; font-size:11.5px; cursor:pointer;
+    font-family:'JetBrains Mono',monospace;
+  }
+  .tabs button:hover{ color:var(--fg); }
+  .tabs button.active{ color:var(--accent); border-bottom-color:var(--accent); }
+  .tabpanel{ display:none; }
+  .tabpanel.active{ display:block; }
+
+  .project-grid{ display:grid; gap:10px; }
+  .project-card{
+    border:1px solid var(--line); border-radius:4px; padding:11px 12px;
+    background:rgba(255,255,255,.02);
+  }
+  .project-card .phead{ display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+  .project-card .pname{ font-weight:700; color:var(--fg); font-size:12.5px; }
+  .project-card .pmeta{ font-size:10.5px; color:var(--accent); white-space:nowrap; }
+  .project-card p{ margin:6px 0 8px; font-size:11.5px; }
+  .project-card .ptech{ font-size:10.5px; color:var(--muted); }
+
+  .btn{
+    display:inline-block; padding:6px 11px; margin:4px 6px 4px 0;
+    border:1px solid rgba(159,208,255,.35); border-radius:3px;
+    background:rgba(159,208,255,.08); color:var(--accent);
+    font-family:'JetBrains Mono',monospace; font-size:11px; cursor:pointer;
+  }
+  .btn:hover{ background:rgba(159,208,255,.18); text-decoration:none; }
+  .btn.ghost{ border-color:var(--line); color:var(--fg); background:transparent; }
+  .btn.ghost:hover{ background:rgba(255,255,255,.08); }
+
+  .entry{ margin-bottom:13px; }
+  .entry .head{ font-weight:700; font-size:12px; }
+  .entry .sub{ color:var(--muted); font-size:11px; margin-bottom:4px; }
+  .entry ul{ margin:5px 0 0; padding-left:16px; font-size:11.5px; }
+  .entry li{ margin-bottom:3px; }
+
+  /* ---------- TERMINAL ---------- */
+  .term{
+    background:#050607; border:1px solid var(--line); border-radius:3px;
+    padding:10px; height:100%; min-height:180px;
+    display:flex; flex-direction:column;
+    font-size:11.5px; line-height:1.5;
+  }
+  .term-out{ flex:1; overflow:auto; white-space:pre-wrap; word-break:break-word; }
+  .term-line.dim{ color:var(--muted); }
+  .term-line.ok{ color:#8fd19e; }
+  .term-line.warn{ color:#e6c07b; }
+  .term-inputline{ display:flex; gap:6px; margin-top:6px; align-items:center; }
+  .term-prompt{ color:var(--accent); white-space:nowrap; }
+  .term-input{
+    flex:1; background:transparent; border:0; outline:none;
+    color:var(--fg); font-family:'JetBrains Mono',monospace; font-size:11.5px;
+  }
+
+  /* ---------- TASKBAR ---------- */
+  .taskbar{
+    position:fixed; left:0; right:0; bottom:0; height:48px;
+    background:rgba(10,11,14,.96); backdrop-filter:blur(10px);
+    border-top:1px solid var(--line);
+    display:flex; align-items:center; gap:8px;
+    padding:0 12px; font-size:12px; color:var(--fg); z-index:50;
+  }
+  .start-btn{
+    display:flex; align-items:center; gap:8px;
+    background:transparent; border:1px solid transparent; border-radius:4px;
+    color:var(--fg); padding:8px 12px; cursor:pointer; font-size:12.5px;
+  }
+  .start-btn:hover, .start-btn.active{ background:rgba(159,208,255,.12); border-color:rgba(159,208,255,.25); }
+  .taskbar-search{
+    display:flex; align-items:center; gap:7px;
+    background:rgba(255,255,255,.06); border:1px solid var(--line);
+    border-radius:4px; padding:6px 10px; width:min(210px,18vw);
+    color:var(--muted); font-size:11px;
+  }
+  .taskbar-search input{
+    background:transparent; border:0; outline:none; color:var(--fg);
+    font-family:'JetBrains Mono',monospace; font-size:11px; width:100%;
+  }
+  .quick-term{
+    display:flex; align-items:center; gap:6px; white-space:nowrap;
+    background:rgba(159,208,255,.08); border:1px solid rgba(159,208,255,.28);
+    border-radius:4px; color:var(--accent); padding:7px 11px;
+    font-family:'JetBrains Mono',monospace; font-size:11px; cursor:pointer;
+  }
+  .quick-term:hover{ background:rgba(159,208,255,.18); }
+  #taskButtons{ display:flex; align-items:center; gap:6px; flex:1; overflow:hidden; }
+  .task-btn{
+    display:flex; align-items:center; gap:7px;
+    max-width:170px; min-width:0;
+    padding:7px 10px; border-radius:4px;
+    background:rgba(255,255,255,.04); border:1px solid transparent;
+    color:var(--fg); font-size:11px; cursor:pointer;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .task-btn span:last-child{ overflow:hidden; text-overflow:ellipsis; }
+  .task-btn:hover{ background:rgba(255,255,255,.1); }
+  .task-btn.active{ background:rgba(159,208,255,.14); border-color:rgba(159,208,255,.3); }
+  .task-btn.minimized{ opacity:.6; }
+  .tray{ display:flex; align-items:center; gap:12px; color:var(--muted); font-size:11px; white-space:nowrap; }
+  .tray .clock{ color:var(--fg); font-size:12px; line-height:1.15; text-align:right; }
+  .tray .clock small{ display:block; color:var(--muted); font-size:10px; }
+
+  /* ---------- START MENU ---------- */
+  #startMenu{
+    position:fixed; left:8px; bottom:54px;
+    width:min(570px, calc(100vw - 16px)); height:min(520px, calc(100vh - 70px));
+    background:#0b0d11; border:1px solid rgba(255,255,255,.18); border-radius:7px;
+    box-shadow:0 28px 70px rgba(0,0,0,.7);
+    display:none; grid-template-columns:154px 1fr;
+    overflow:hidden; z-index:60;
+  }
+  #startMenu.open{ display:grid; animation:winIn .14s ease-out; }
+  .start-rail{
+    background:linear-gradient(180deg,#0e1116,#090a0d);
+    border-right:1px solid var(--line);
+    padding:16px 10px; display:flex; flex-direction:column; gap:3px;
+  }
+  .start-user{ padding:6px 8px 14px; border-bottom:1px solid var(--line); margin-bottom:10px; }
+  .start-avatar{
+    width:38px; height:38px; border-radius:50%;
+    background:linear-gradient(135deg,#4f7fb5,#7b5f9e);
+    display:flex; align-items:center; justify-content:center;
+    font-weight:700; font-size:13px; margin-bottom:8px;
+  }
+  .start-user .n{ font-size:11px; }
+  .start-user .r{ font-size:9.5px; color:var(--muted); }
+  .rail-btn{
+    display:flex; align-items:center; gap:9px;
+    background:transparent; border:0; border-radius:4px;
+    color:var(--fg); padding:8px 9px; font-size:11px; cursor:pointer;
+    font-family:'JetBrains Mono',monospace; text-align:left; width:100%;
+  }
+  .rail-btn:hover{ background:rgba(255,255,255,.08); }
+  .rail-btn.danger{ margin-top:auto; color:var(--muted); }
+  .start-main{ display:flex; flex-direction:column; min-width:0; }
+  .start-search{
+    margin:14px 16px 8px; padding:8px 11px;
+    background:rgba(255,255,255,.06); border:1px solid var(--line); border-radius:4px;
+    display:flex; align-items:center; gap:8px; color:var(--muted); font-size:11px;
+  }
+  .start-search input{
+    background:transparent; border:0; outline:none; color:var(--fg);
+    font-family:'JetBrains Mono',monospace; font-size:11.5px; width:100%;
+  }
+  .start-label{ padding:6px 16px; font-size:10px; letter-spacing:.16em; color:var(--muted); }
+  .app-list{ overflow:auto; padding:0 10px 14px; flex:1; }
+  .app-item{
+    display:flex; align-items:center; gap:12px; width:100%;
+    padding:9px 10px; border:0; border-radius:4px;
+    background:transparent; color:var(--fg); cursor:pointer; text-align:left;
+    font-family:'JetBrains Mono',monospace; font-size:12px;
+  }
+  .app-item:hover, .app-item:focus-visible{ background:rgba(159,208,255,.12); outline:none; }
+  .app-item .ai{ font-size:19px; width:24px; text-align:center; }
+  .app-item .ad{ display:block; font-size:10px; color:var(--muted); margin-top:2px; }
+  .app-item.hidden{ display:none; }
+  .start-footer{
+    border-top:1px solid var(--line); padding:9px 16px;
+    font-size:10px; color:var(--muted); display:flex; justify-content:space-between;
+  }
+
+  /* ---------- CONTEXT MENU / LOCK ---------- */
+  #contextMenu{
+    position:fixed; z-index:70; display:none;
+    min-width:186px; padding:5px;
+    background:#0d0f13; border:1px solid rgba(255,255,255,.18); border-radius:5px;
+    box-shadow:0 18px 44px rgba(0,0,0,.65);
+  }
+  #contextMenu.open{ display:block; }
+  .ctx-item{
+    display:block; width:100%; padding:7px 10px; text-align:left;
+    background:transparent; border:0; border-radius:3px;
+    color:var(--fg); font-family:'JetBrains Mono',monospace; font-size:11.5px; cursor:pointer;
+  }
+  .ctx-item:hover{ background:rgba(159,208,255,.14); }
+  .ctx-sep{ height:1px; background:var(--line); margin:4px 2px; }
+
+  #lockScreen{
+    position:fixed; inset:0; z-index:80; display:none;
+    background:radial-gradient(ellipse at 50% 40%,#171b22,#050608 75%);
+    align-items:center; justify-content:center; flex-direction:column;
+    text-align:center; cursor:pointer;
+  }
+  #lockScreen.open{ display:flex; }
+  #lockScreen .la{
+    width:74px; height:74px; border-radius:50%;
+    background:linear-gradient(135deg,#4f7fb5,#7b5f9e);
+    display:flex; align-items:center; justify-content:center;
+    font-size:24px; font-weight:700; margin-bottom:18px;
+  }
+  #lockScreen h2{ font-family:'JetBrains Mono',monospace; font-size:22px; letter-spacing:.12em; margin:0 0 6px; }
+  #lockScreen p{ color:var(--muted); font-size:13px; margin:0; }
+  #lockScreen .lclock{ font-size:56px; font-family:'JetBrains Mono',monospace; margin-top:26px; font-weight:700; }
+
+  .hint{
+    position:absolute; left:18px; bottom:60px; z-index:1;
+    font-size:10px; color:rgba(255,255,255,.32); pointer-events:none;
+  }
+
+  @media (max-width:760px){
+    .hero-center{ width:86vw; top:38%; }
+    .desktop-icons{ gap:2px; }
+    .dicon{ width:70px; }
+    .dicon span{ font-size:10px; }
+    .taskbar-search{ display:none; }
+    .tray .icons{ display:none; }
+    .window{ min-width:240px; }
+    #startMenu{ grid-template-columns:1fr; }
+    .start-rail{ display:none; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- INTRO -->
+  <div id="intro">
+    <div class="loading" id="loading">Loading scene…</div>
+    <button class="skip" id="skipBtn">Skip intro</button>
+  </div>
+
+  <!-- DESKTOP -->
+  <div id="site">
+    <div class="desktop-icons" id="desktopIcons">
+      <button class="dicon" data-app="computer"><span class="glyph">🖥</span><span>This PC</span></button>
+      <button class="dicon" data-app="terminal"><span class="glyph">&gt;_</span><span>Terminal</span></button>
+      <button class="dicon" data-app="projects"><span class="glyph">📁</span><span>Projects</span></button>
+      <button class="dicon" data-app="certificates"><span class="glyph">🏅</span><span>Certificates</span></button>
+      <button class="dicon" data-app="hackathons"><span class="glyph">🏆</span><span>Hackathons</span></button>
+      <button class="dicon" data-app="resume"><span class="glyph">📄</span><span>Resume</span></button>
+      <button class="dicon" data-app="about"><span class="glyph">👤</span><span>About Me</span></button>
+      <button class="dicon" data-app="contact"><span class="glyph">✉</span><span>Contact</span></button>
+    </div>
+
+    <div class="hero-center">
+      <h1>THATAYAONE</h1>
+      <h2>RAPETSOA</h2>
+      <div class="role">SOFTWARE ENGINEER  ·  JAVA  ·  PYTHON  ·  QA</div>
+      <div class="tagline">Code. Build. Solve.</div>
+      <div class="tagline">Welcome to my world.<span class="cursor"></span></div>
+    </div>
+
+    <div class="hint">Click an icon or the Start button · drag window title bars to move</div>
+    <div id="windows"></div>
+  </div>
+
+  <!-- TASKBAR -->
+  <div class="taskbar" id="taskbar">
+    <button class="start-btn" id="startBtn" aria-haspopup="true" aria-expanded="false">⊞ Start</button>
+    <label class="taskbar-search">⌕ <input id="quickSearch" type="text" placeholder="Search apps…" aria-label="Search apps"></label>
+    <button class="quick-term" id="termQuickBtn" title="Open Terminal" aria-label="Open Terminal">&gt;_ Terminal</button>
+    <div id="taskButtons"></div>
+    <div class="tray">
+      <span class="icons">📶 🔊 🔋</span>
+      <span class="clock"><span id="clock">--:--</span><small id="today">—</small></span>
+    </div>
+  </div>
+
+  <!-- START MENU -->
+  <div id="startMenu" role="menu" aria-label="Start menu">
+    <div class="start-rail">
+      <div class="start-user">
+        <div class="start-avatar">TR</div>
+        <div class="n">Thatayaone Rapetsoa</div>
+        <div class="r">Software Engineer</div>
+      </div>
+      <button class="rail-btn" data-app="about">👤 &nbsp; About Me</button>
+      <button class="rail-btn" data-app="skills">⚙ &nbsp; Skills</button>
+      <button class="rail-btn" data-app="projects">📁 &nbsp; Projects</button>
+      <button class="rail-btn" data-app="certificates">🏅 &nbsp; Certificates</button>
+      <button class="rail-btn" data-app="hackathons">🏆 &nbsp; Hackathons</button>
+      <button class="rail-btn" data-app="resume">📄 &nbsp; Resume / CV</button>
+      <button class="rail-btn" data-app="contact">✉ &nbsp; Contact</button>
+      <button class="rail-btn" data-app="terminal">&gt;_ &nbsp; Terminal</button>
+      <button class="rail-btn danger" id="lockBtn">⏻ &nbsp; Lock screen</button>
+    </div>
+    <div class="start-main">
+      <label class="start-search">⌕ <input id="startSearch" type="text" placeholder="Search apps and links" aria-label="Search apps and links"></label>
+      <div class="start-label">PINNED</div>
+      <div class="app-list" id="appList">
+        <button class="app-item" data-app="about"><span class="ai">👤</span><span>About Me<span class="ad">Profile and background</span></span></button>
+        <button class="app-item" data-app="skills"><span class="ai">⚙</span><span>Skills<span class="ad">Technical toolkit</span></span></button>
+        <button class="app-item" data-app="projects"><span class="ai">📁</span><span>Projects<span class="ad">PerfPilot, PetStore API Automation and more</span></span></button>
+        <button class="app-item" data-app="certificates"><span class="ai">🏅</span><span>Certificates<span class="ad">Slide viewer with the actual documents</span></span></button>
+        <button class="app-item" data-app="hackathons"><span class="ai">🏆</span><span>Hackathons<span class="ad">Sebaka 2nd place, Google, ZINDI and more</span></span></button>
+        <button class="app-item" data-app="resume"><span class="ai">📄</span><span>Resume / CV<span class="ad">Experience, education, certifications</span></span></button>
+        <button class="app-item" data-app="contact"><span class="ai">✉</span><span>Contact<span class="ad">Email, phone, GitHub, LinkedIn</span></span></button>
+        <button class="app-item" data-app="terminal"><span class="ai">&gt;_</span><span>Terminal<span class="ad">Type help to see commands</span></span></button>
+        <button class="app-item" data-app="computer"><span class="ai">🖥</span><span>This PC<span class="ad">Browse my workspace</span></span></button>
+        <button class="app-item" data-url="https://github.com/Thatayaone910"><span class="ai">⌘</span><span>GitHub ↗<span class="ad">github.com/Thatayaone910</span></span></button>
+        <button class="app-item" data-url="https://www.linkedin.com/in/thatayaone-rapetsoa-b4974039"><span class="ai">in</span><span>LinkedIn ↗<span class="ad">linkedin.com/in/thatayaone-rapetsoa-b4974039</span></span></button>
+        <button class="app-item" data-url="mailto:thatoyaone910@gmail.com"><span class="ai">✉</span><span>Email me ↗<span class="ad">thatoyaone910@gmail.com</span></span></button>
+        <button class="app-item" data-url="https://github.com/thato899/perfpilot"><span class="ai">★</span><span>PerfPilot repo ↗<span class="ad">2nd place — Sebaka Hackathon</span></span></button>
+      </div>
+      <div class="start-footer"><span>Thatayaone Rapetsoa © 2026</span><span>Johannesburg, ZA</span></div>
+    </div>
+  </div>
+
+  <div id="contextMenu" role="menu">
+    <button class="ctx-item" data-ctx="terminal">&gt;_ Open Terminal</button>
+    <button class="ctx-item" data-ctx="projects">📁 Open Projects</button>
+    <button class="ctx-item" data-ctx="certificates">🏅 Certificates</button>
+    <button class="ctx-item" data-ctx="hackathons">🏆 Hackathons</button>
+    <button class="ctx-item" data-ctx="about">👤 About Me</button>
+    <div class="ctx-sep"></div>
+    <button class="ctx-item" data-ctx="refresh">↻ Refresh desktop</button>
+    <button class="ctx-item" data-ctx="theme">◐ Toggle wallpaper</button>
+    <button class="ctx-item" data-ctx="lock">⏻ Lock screen</button>
+  </div>
+
+  <div id="lockScreen" role="button" tabindex="0" aria-label="Unlock computer">
+    <div class="la">TR</div>
+    <h2>THATAYAONE RAPETSOA</h2>
+    <p>Click anywhere to sign in</p>
+    <div class="lclock" id="lockClock">--:--</div>
+  </div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module">
+  import * as THREE from 'three';
+  import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+  import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+  /* =====================================================================
+     PROFILE DATA — sourced from Thatayaone's CV (Nov 2026)
+     ===================================================================== */
+  const ME = {
+    name: 'Thatayaone Rapetsoa',
+    role: 'Software Engineer / QA',
+    location: 'Johannesburg, Gauteng',
+    email: 'thatoyaone910@gmail.com',
+    phone: '082 715 4414',
+    github: 'https://github.com/Thatayaone910',
+    linkedin: 'https://www.linkedin.com/in/thatayaone-rapetsoa-b4974039',
+    perfpilot: 'https://github.com/thato899/perfpilot',
+    study: 'N6 Occupational Certificate in Software Engineering (NQF Level 6), WeThinkCode_ — expected December 2026',
+    objective: 'Looking for a software development, QA or testing role where I can build reliable software, write tests that mean something and grow with a team.'
+  };
+
+  // The languages I actually work with — no ratings, just the list.
+  const LANGUAGES = ['Java', 'Python', 'C#', 'JavaScript', 'HTML', 'CSS'];
+
+  const SKILL_GROUPS = [
+    ['Software Development', ['Java','Python','C#','JavaScript','HTML','CSS','OOP','REST APIs','TCP sockets','FastAPI','Javalin','Maven','Web development','Front-end development']],
+    ['Testing & QA', ['Test-Driven Development (TDD)','Unit testing','Integration testing','Acceptance testing','API testing','Regression testing','Defect investigation','JUnit 5','pytest','NUnit','RestSharp','k6']],
+    ['Data & APIs', ['SQL','SQLite','PostgreSQL','Redis','RDBMS','REST/HTTP','JSON','Swagger/OpenAPI']],
+    ['Tools & Practices', ['Git','GitHub','GitLab','Docker','Celery','CI/CD','.NET','IntelliJ IDEA','VS Code','Agile teamwork','SDLC','Code review']],
+    ['Analysis & Design', ['UML (class and sequence diagrams)','Requirements analysis','User stories','Acceptance criteria','Technical documentation']]
+  ];
+
+  const HACKATHONS = [
+    { name: 'Sebaka Hackathon', result: '2nd place', note: 'PerfPilot — an AI-assisted performance engineering platform. Our team placed second.' },
+    { name: 'Google Hackathon', result: 'Participated', note: 'Team-based build — took an idea through to a working prototype.' },
+    { name: 'ZINDI Hackathon', result: 'Participated', note: 'Collaborative hackathon focused on solving a problem under time pressure.' },
+    { name: 'Mukuru Hackathon', result: 'Participated', note: 'Team hackathon experience.' },
+    { name: 'Grok Space XSI Hackathon', result: 'Participated', note: 'Team hackathon experience.' },
+    { name: 'WISE x Cisco Hackathon', result: 'Participated', note: 'Team hackathon experience.' }
+  ];
+
+  const PROJECTS = [
+    {
+      name: 'PerfPilot',
+      meta: '2ND PLACE · SEBAKA HACKATHON',
+      tech: 'Python, FastAPI, PostgreSQL, Redis, Celery, Docker, k6',
+      body: 'An AI-assisted performance engineering platform that designs load experiments, generates and runs k6 tests, investigates bottlenecks and reports what an application can actually handle. I built the Performance Orchestrator, Test Planner and Performance Investigator, plus the AI provider abstraction that switches between Gemini and DeepSeek. Python computes every threshold and pass/fail decision from raw k6 output — the AI only interprets verified numbers.',
+      url: 'https://github.com/thato899/perfpilot'
+    },
+    {
+      name: 'Robot Worlds — Multiplayer Server',
+      meta: 'JAVA · MAVEN',
+      tech: 'Java, Maven, TCP Sockets, JSON, JUnit 5, UML',
+      body: 'Multiplayer robot-world server built as part of a team using TCP sockets and JSON request/response handling. I wrote the unit tests, traced and fixed the defects they exposed, added features such as a Pit obstacle, and documented the architecture with UML diagrams.',
+      url: null
+    },
+    {
+      name: 'Task Management REST API',
+      meta: 'JAVA · JAVALIN',
+      tech: 'Java, Javalin, Gson, HTTP, JSON',
+      body: 'REST API endpoints to retrieve task lists and individual tasks using Javalin and Gson. Endpoint behaviour was verified with automated tests — all five test cases passing.',
+      url: null
+    },
+    {
+      name: 'MiniPerf — API Performance Testing Prototype',
+      meta: 'PYTHON · K6',
+      tech: 'Python, k6, Swagger/OpenAPI',
+      body: 'A prototype that configures API performance tests, runs k6 load tests and uses Python to calculate metrics such as p95 response time.',
+      url: null
+    },
+    {
+      name: 'PetStore API Automation',
+      meta: 'CURRENTLY DEVELOPING',
+      tech: 'C#, .NET 8, NUnit, RestSharp, Docker, Swagger/OpenAPI',
+      body: 'An organised automated API testing suite for the PetStore application. It covers REST requests, HTTP status-code validation, JSON deserialization into C# data models (including nested objects), and NUnit test organisation. RestSharp drives the requests, Swagger/OpenAPI documents the API contract and Docker runs PetStore locally. This is the project I am using to build out my QA and API-testing skills.',
+      url: null
+    }
+  ];
+
+  const EXPERIENCE = [
+    {
+      role: 'Placement Facilitator', org: 'WeThinkCode_', period: 'October 2025 – September 2026',
+      bullets: [
+        'Coached learners on placement readiness, CV preparation and presenting technical projects to non-technical interviewers.',
+        'Coordinated follow-ups on learner progress, resolved blockers early and kept candidates moving toward placement.',
+        'Identified gaps in learners’ interview readiness and adjusted support to close them.'
+      ]
+    },
+    {
+      role: 'Electoral Officer', org: 'Independent Electoral Commission (IEC) — 2024 elections', period: '2024',
+      bullets: [
+        'Served as an electoral officer during the 2024 votes, supporting the running and integrity of the election process at polling level.',
+        'Applied clear procedures for voter assistance, ballot handling and result recording in a high-pressure, public-facing environment.',
+        'Worked as part of a team to deliver a fair, orderly and transparent voting process.'
+      ]
+    },
+    {
+      role: 'CRM and Monitoring & Evaluation Support', org: 'Gauteng Office of the Premier', period: 'July 2023 – March 2024',
+      bullets: [
+        'Captured and maintained monitoring and evaluation data in Microsoft Dynamics CRM, building cases that tracked departmental projects.',
+        'Fed a dashboard comparing departments against the projects assigned by the Premier, making progress comparable at a glance.',
+        'Shadowed the Director of the Delivery Support Unit and worked within a mentor team, building accuracy in reporting and stakeholder communication.'
+      ]
+    }
+  ];
+
+  const EDUCATION = [
+    ['N6 Occupational Certificate in Software Engineering (NQF Level 6)', 'WeThinkCode_ · 2025 – December 2026 (Expected)'],
+    ['Bachelor of Arts in Community Development and Leadership', 'University of Johannesburg · Completed 2022'],
+    ['National Senior Certificate (Bachelor’s Pass)', 'Geysdorp Secondary School · 2018']
+  ];
+
+  // Verified certificates — the actual documents sit next to this file.
+  const CERT_DOCS = [
+    { title: 'Introduction to Cybersecurity', issuer: 'Cisco Networking Academy', date: '27 Sep 2026', file: './cert_cisco_cybersecurity.pdf', kind: 'pdf' },
+    { title: 'Generative AI (Gen AI)', issuer: 'WeThinkCode_', date: '6 Nov 2026', file: './cert_genai.pdf', kind: 'pdf' },
+    { title: 'Additional certificate', issuer: 'Issuer to confirm', date: '', file: './cert_additional.png', kind: 'image' }
+  ];
+
+  // AWS Skills Centers short courses attended out of interest — no hands-on cloud projects.
+  const AWS_DOCS = [
+    { title: 'Introduction to the AWS Cloud', date: '19 Oct 2026', file: './cert_aws_cloud.pdf' },
+    { title: 'Becoming an AI Practitioner — Part 1: Introduction to AI', date: '13 Oct 2026', file: './cert_aws_ai_p1.pdf' },
+    { title: 'Becoming an AI Practitioner — Part 2: Introduction to Generative AI', date: '13 Oct 2026', file: './cert_aws_ai_p2.pdf' },
+    { title: 'Becoming an AI Practitioner — Part 3: Prompts and Working with FMs', date: '14 Oct 2026', file: './cert_aws_ai_p3.pdf' }
+  ];
+
+  // Alison courses done, but the certificates have not been paid for / issued yet.
+  const PENDING_CERTS = [
+    { title: 'Quality Assurance: Techniques and Methodologies', issuer: 'Alison', note: 'Course completed — certificate not yet issued.' },
+    { title: 'Fundamentals of Quality Assurance', issuer: 'Alison', note: 'Course completed — certificate not yet issued.' }
+  ];
+
+  const CERT_SLIDES = [
+    ...CERT_DOCS.map(d => ({ ...d, group: 'Certificates' })),
+    ...AWS_DOCS.map(d => ({ ...d, issuer: 'AWS Skills Centers', kind: 'pdf', group: 'Cloud & AI workshops — attended' })),
+    ...PENDING_CERTS.map(p => ({ ...p, kind: 'pending', group: 'Alison — certificate pending' }))
+  ];
+
+  const esc = (s) => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+  /* =====================================================================
+     APP WINDOWS
+     ===================================================================== */
+  const APPS = {
+    about: {
+      title: 'about.txt', icon: '👤', w: 430, h: 350,
+      render: () => `
+        <div class="title">ABOUT ME</div>
+        <p>I'm <strong>${esc(ME.name)}</strong>, a software engineering candidate based in ${esc(ME.location)}. I build and test software in Java, Python, C# and JavaScript, and I care about work that is verified rather than just demonstrated.</p>
+        <p>I built the orchestrator and investigation agents for <strong>PerfPilot</strong>, a team platform that placed second at the Sebaka Hackathon, and I developed a multiplayer Robot Worlds server in Java over TCP sockets. I'm currently growing my API-testing skills with a C#/NUnit PetStore automation project.</p>
+        <div class="divider"></div>
+        <dl class="kv">
+          <dt>Status</dt><dd>${esc(ME.study)}</dd>
+          <dt>Focus</dt><dd>Software development, testing &amp; QA</dd>
+          <dt>Looking for</dt><dd>${esc(ME.objective)}</dd>
+          <dt>Location</dt><dd>${esc(ME.location)}</dd>
+        </dl>
+        <div class="divider"></div>
+        <div class="tags">Java · Python · C# · JavaScript · JUnit 5 · NUnit · REST APIs · SQL · Git · Docker</div>`
+    },
+
+    skills: {
+      title: 'skills.exe', icon: '⚙', w: 420, h: 380,
+      render: () => `
+        <h3>Languages I know</h3>
+        <div class="lang-list">${LANGUAGES.map(l => `<span class="chip">${esc(l)}</span>`).join('')}</div>
+        <p class="muted" style="font-size:10.5px">Just the languages I work with — no ratings.</p>
+        ${SKILL_GROUPS.map(([g, items]) => `<h4>${esc(g)}</h4><div>${items.map(i => `<span class="chip">${esc(i)}</span>`).join('')}</div>`).join('')}`
+    },
+
+    projects: {
+      title: 'Projects — Folder', icon: '📁', w: 600, h: 470,
+      render: () => `
+        <h3>Projects</h3>
+        <div class="project-grid">
+          ${PROJECTS.map(p => `
+            <div class="project-card">
+              <div class="phead"><span class="pname">${esc(p.name)}</span><span class="pmeta">${esc(p.meta)}</span></div>
+              <p>${esc(p.body)}</p>
+              <div class="ptech">${esc(p.tech)}</div>
+              ${p.url ? `<div><a class="btn" href="${esc(p.url)}" target="_blank" rel="noopener">View source ↗</a></div>` : ''}
+            </div>`).join('')}
+        </div>`
+    },
+
+    resume: {
+      title: 'Resume — Thatayaone Rapetsoa', icon: '📄', w: 610, h: 500,
+      render: () => `
+        <div class="tabs" data-tabs>
+          <button class="active" data-tab="profile">Profile</button>
+          <button data-tab="experience">Experience</button>
+          <button data-tab="education">Education</button>
+          <button data-tab="certs">Certifications</button>
+        </div>
+        <div class="tabpanel active" data-panel="profile">
+          <h3>Software Engineering Candidate</h3>
+          <p>Building and testing software in Java, Python, C# and JavaScript. Contributed to PerfPilot (2nd place, Sebaka Hackathon) and a Java multiplayer Robot Worlds server. Experienced with REST APIs, SQL, Git and automated testing — currently building a C#/NUnit PetStore API automation suite.</p>
+          <p class="muted">${esc(ME.objective)}</p>
+          <div class="tags">${LANGUAGES.map(s => `<span class="chip">${esc(s)}</span>`).join('')}</div>
+          <div class="divider"></div>
+          <a class="btn" href="./Thatayaone_Rapetsoa_CV.pdf" target="_blank" rel="noopener">Open full CV (PDF) ↗</a>
+          <a class="btn ghost" href="./Thatayaone_Rapetsoa_CV.pdf" download>Download CV</a>
+          <button class="btn ghost" data-app="certificates">🏅 Certificates</button>
+          <button class="btn ghost" data-app="hackathons">🏆 Hackathons</button>
+        </div>
+        <div class="tabpanel" data-panel="experience">
+          ${EXPERIENCE.map(e => `<div class="entry"><div class="head">${esc(e.role)}</div><div class="sub">${esc(e.org)} · ${esc(e.period)}</div><ul>${e.bullets.map(b => `<li>${esc(b)}</li>`).join('')}</ul></div>`).join('')}
+          <div class="divider"></div>
+          <p class="muted" style="font-size:11px">Volunteer Tutor — Matlhogonolo Community Outreach, March 2022 – October 2022</p>
+          <p class="muted" style="font-size:11px">Also took part in six hackathons, including Sebaka (2nd place), Google, ZINDI, Mukuru, Grok Space XSI and WISE x Cisco.</p>
+        </div>
+        <div class="tabpanel" data-panel="education">
+          ${EDUCATION.map(([d,s]) => `<div class="entry"><div class="head">${esc(d)}</div><div class="sub">${esc(s)}</div></div>`).join('')}
+        </div>
+        <div class="tabpanel" data-panel="certs">
+          <p>Open the certificate viewer to flick through the actual documents.</p>
+          <button class="btn" data-app="certificates">🏅 Open certificate viewer</button>
+          <h4>Certificates</h4>
+          ${CERT_DOCS.map(c => `<div class="entry"><div class="head">${esc(c.title)}</div><div class="sub">${esc(c.issuer)} · ${esc(c.date)}</div></div>`).join('')}
+          <h4>Cloud &amp; AI workshops — attended</h4>
+          <p class="muted" style="font-size:11px">AWS Skills Centers short courses I attended out of curiosity about cloud. No hands-on cloud projects.</p>
+          ${AWS_DOCS.map(c => `<div class="entry"><div class="head">${esc(c.title)}</div><div class="sub">AWS Skills Centers · ${esc(c.date)}</div></div>`).join('')}
+          <h4>Alison — certificate pending</h4>
+          ${PENDING_CERTS.map(c => `<div class="entry"><div class="head">${esc(c.title)}</div><div class="sub">${esc(c.issuer)} · certificate not yet issued</div></div>`).join('')}
+        </div>`
+    },
+
+    certificates: {
+      title: 'Certificates — Viewer', icon: '🏅', w: 720, h: 540,
+      render: () => `
+        <div class="cert-layout">
+          <div class="cert-list">
+            ${CERT_SLIDES.map((s, i) => `
+              ${i === 0 || s.group !== CERT_SLIDES[i - 1].group ? `<div class="cert-group">${esc(s.group)}</div>` : ''}
+              <button class="cert-item" data-slide="${i}">
+                <span class="ci">${s.kind === 'pending' ? '◌' : '▣'}</span>
+                <span>${esc(s.title)}${s.issuer ? `<small>${esc(s.issuer)}</small>` : ''}</span>
+              </button>`).join('')}
+          </div>
+          <div class="cert-stage">
+            <div class="cert-toolbar">
+              <button class="cert-nav" data-cert-nav="prev" aria-label="Previous slide">‹ Prev</button>
+              <span class="cert-count" id="certCount">1 / ${CERT_SLIDES.length}</span>
+              <button class="cert-nav" data-cert-nav="next" aria-label="Next slide">Next ›</button>
+              <a class="cert-open" id="certOpen" href="#" target="_blank" rel="noopener">Open ↗</a>
+            </div>
+            <div class="cert-view" id="certView"></div>
+            <div class="cert-caption" id="certCaption"></div>
+          </div>
+        </div>`
+    },
+
+    hackathons: {
+      title: 'Hackathons — Folder', icon: '🏆', w: 540, h: 460,
+      render: () => `
+        <h3>Hackathons</h3>
+        <p class="muted">Team-based problem solving under time pressure — building fast, testing what works and presenting the result.</p>
+        <div class="project-grid">
+          ${HACKATHONS.map(h => `
+            <div class="project-card">
+              <div class="phead"><span class="pname">${esc(h.name)}</span><span class="pmeta">${esc(h.result)}</span></div>
+              <p>${esc(h.note)}</p>
+            </div>`).join('')}
+        </div>
+        <div class="divider"></div>
+        <p class="muted" style="font-size:11px">For the PerfPilot build and my role in it, open the Projects folder.</p>`
+    },
+
+    contact: {
+      title: 'Contact — Address Book', icon: '✉', w: 440, h: 330,
+      render: () => `
+        <h3>Get in touch</h3>
+        <dl class="kv">
+          <dt>Name</dt><dd>${esc(ME.name)}</dd>
+          <dt>Email</dt><dd><a href="mailto:${esc(ME.email)}">${esc(ME.email)}</a></dd>
+          <dt>Phone</dt><dd>${esc(ME.phone)}</dd>
+          <dt>Location</dt><dd>${esc(ME.location)}</dd>
+          <dt>GitHub</dt><dd><a href="${esc(ME.github)}" target="_blank" rel="noopener">${esc(ME.github.replace('https://',''))}</a></dd>
+          <dt>LinkedIn</dt><dd><a href="${esc(ME.linkedin)}" target="_blank" rel="noopener">linkedin.com/in/thatayaone-rapetsoa-b4974039</a></dd>
+          <dt>PerfPilot</dt><dd><a href="${esc(ME.perfpilot)}" target="_blank" rel="noopener">${esc(ME.perfpilot.replace('https://',''))}</a></dd>
+        </dl>
+        <div class="divider"></div>
+        <a class="btn" href="mailto:${esc(ME.email)}">Send an email ↗</a>
+        <a class="btn ghost" href="${esc(ME.linkedin)}" target="_blank" rel="noopener">LinkedIn ↗</a>`
+    },
+
+    computer: {
+      title: 'This PC', icon: '🖥', w: 460, h: 330,
+      render: () => `
+        <h3>Locations</h3>
+        <div class="project-grid">
+          <button class="app-item" data-app="projects"><span class="ai">📁</span><span>Projects<span class="ad">5 software projects</span></span></button>
+          <button class="app-item" data-app="resume"><span class="ai">📄</span><span>Resume<span class="ad">CV, experience and education</span></span></button>
+          <button class="app-item" data-app="certificates"><span class="ai">🏅</span><span>Certificates<span class="ad">Slide viewer with the actual documents</span></span></button>
+          <button class="app-item" data-app="hackathons"><span class="ai">🏆</span><span>Hackathons<span class="ad">Sebaka, Google, ZINDI and more</span></span></button>
+          <button class="app-item" data-app="about"><span class="ai">👤</span><span>About Me<span class="ad">Profile and background</span></span></button>
+          <button class="app-item" data-app="contact"><span class="ai">✉</span><span>Contact<span class="ad">Email, phone and social links</span></span></button>
+        </div>
+        <div class="divider"></div>
+        <p class="muted" style="font-size:11px">Thatayaone-Rapetsoa · Local Disk (C:) · ${esc(ME.location)}</p>`
+    },
+
+    terminal: {
+      title: 'Terminal', icon: '>_', w: 600, h: 380,
+      render: () => `
+        <div class="term">
+          <div class="term-out" id="termOut" aria-live="polite"></div>
+          <div class="term-inputline">
+            <span class="term-prompt">C:\\Users\\thatayaone&gt;</span>
+            <input class="term-input" id="termInput" type="text" autocomplete="off" spellcheck="false" aria-label="Terminal input">
+          </div>
+        </div>`
+    }
+  };
+
+  /* =====================================================================
+     CERTIFICATE SLIDE VIEWER
+     ===================================================================== */
+  function showCertSlide(el, index) {
+    const total = CERT_SLIDES.length;
+    const i = Math.max(0, Math.min(index, total - 1));
+    el.dataset.slide = String(i);
+    const slide = CERT_SLIDES[i];
+
+    el.querySelectorAll('.cert-item').forEach(b => b.classList.toggle('active', Number(b.dataset.slide) === i));
+    el.querySelector('#certCount').textContent = (i + 1) + ' / ' + total;
+
+    const view = el.querySelector('#certView');
+    const caption = el.querySelector('#certCaption');
+    const open = el.querySelector('#certOpen');
+
+    if (slide.kind === 'pending') {
+      view.innerHTML = '<div class="cert-empty"><div style="font-size:30px;color:#8b8f97">◌</div>' +
+        '<div><strong>' + esc(slide.title) + '</strong></div>' +
+        '<div>' + esc(slide.note) + '</div>' +
+        '<div style="margin-top:10px;color:#6f747d">No document to preview yet.</div></div>';
+      open.style.display = 'none';
+    } else {
+      view.innerHTML = slide.kind === 'image'
+        ? '<img src="' + esc(slide.file) + '" alt="' + esc(slide.title) + ' certificate">'
+        : '<iframe src="' + esc(slide.file) + '" title="' + esc(slide.title) + ' certificate"></iframe>';
+      open.style.display = '';
+      open.href = slide.file;
+    }
+    caption.innerHTML = '<strong>' + esc(slide.title) + '</strong>' +
+      (slide.issuer ? ' · ' + esc(slide.issuer) : '') +
+      (slide.date ? ' · ' + esc(slide.date) : '') +
+      '<br>' + esc(slide.group);
+  }
+
+  /* =====================================================================
+     WINDOW MANAGER
+     ===================================================================== */
+  const windows = new Map();
+  const windowsEl = document.getElementById('windows');
+  const taskButtonsEl = document.getElementById('taskButtons');
+  let zTop = 20, cascade = 0, activeWindow = null;
+
+  function focusWindow(id) {
+    const el = windows.get(id);
+    if (!el) return;
+    zTop += 1;
+    el.style.zIndex = String(zTop);
+    activeWindow = id;
+    document.querySelectorAll('.task-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.app === id && !windows.get(b.dataset.app)?.classList.contains('minimized'));
+    });
+  }
+
+  function addTaskButton(id) {
+    let btn = taskButtonsEl.querySelector('[data-app="' + id + '"]');
+    if (btn) return;
+    btn = document.createElement('button');
+    btn.className = 'task-btn';
+    btn.dataset.app = id;
+    btn.innerHTML = '<span>' + APPS[id].icon + '</span><span>' + esc(APPS[id].title) + '</span>';
+    btn.addEventListener('click', () => {
+      const el = windows.get(id);
+      if (!el) return;
+      if (el.classList.contains('minimized')) { el.classList.remove('minimized'); btn.classList.remove('minimized'); focusWindow(id); }
+      else if (activeWindow === id) { el.classList.add('minimized'); btn.classList.add('minimized'); btn.classList.remove('active'); }
+      else focusWindow(id);
+    });
+    taskButtonsEl.appendChild(btn);
+  }
+
+  function closeApp(id) {
+    const el = windows.get(id);
+    if (el) el.remove();
+    windows.delete(id);
+    const btn = taskButtonsEl.querySelector('[data-app="' + id + '"]');
+    if (btn) btn.remove();
+    if (activeWindow === id) activeWindow = null;
+  }
+
+  function openApp(id) {
+    const app = APPS[id];
+    if (!app) return;
+    if (windows.has(id)) {
+      const el = windows.get(id);
+      if (el.classList.contains('minimized')) {
+        el.classList.remove('minimized');
+        const btn = taskButtonsEl.querySelector('[data-app="' + id + '"]');
+        if (btn) btn.classList.remove('minimized');
+      }
+      focusWindow(id);
+      return;
+    }
+
+    const el = document.createElement('section');
+    el.className = 'window';
+    el.dataset.app = id;
+    el.style.width = Math.max(280, Math.min(app.w, window.innerWidth - 30)) + 'px';
+    el.style.height = Math.max(170, Math.min(app.h, window.innerHeight - 90)) + 'px';
+    const step = cascade % 6;
+    const maxLeft = Math.max(8, window.innerWidth - Math.min(app.w, window.innerWidth - 30) - 20);
+    const maxTop = Math.max(8, window.innerHeight - 130);
+    el.style.left = Math.min(120 + step * 30, maxLeft) + 'px';
+    el.style.top = Math.min(46 + step * 26, maxTop) + 'px';
+    cascade++;
+
+    el.innerHTML =
+      '<header class="titlebar"><div class="title"><span class="mini">' + app.icon + '</span>' + esc(app.title) + '</div>' +
+      '<div class="controls"><button data-act="min" title="Minimize" aria-label="Minimize">—</button>' +
+      '<button data-act="max" title="Maximize" aria-label="Maximize">□</button>' +
+      '<button data-act="close" title="Close" aria-label="Close">×</button></div></header>' +
+      '<div class="window-body">' + app.render() + '</div>';
+
+    windowsEl.appendChild(el);
+    windows.set(id, el);
+    addTaskButton(id);
+    wireWindow(el, id);
+    focusWindow(id);
+    if (id === 'certificates') showCertSlide(el, 0);
+    if (id === 'terminal') setTimeout(() => el.querySelector('#termInput')?.focus(), 40);
+  }
+
+  function wireWindow(el, id) {
+    el.addEventListener('pointerdown', () => focusWindow(id));
+    const bar = el.querySelector('.titlebar');
+
+    bar.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button') || el.classList.contains('maximized')) return;
+      const r = el.getBoundingClientRect();
+      const offX = e.clientX - r.left, offY = e.clientY - r.top;
+      bar.setPointerCapture(e.pointerId);
+      const move = (ev) => {
+        el.style.left = Math.max(0, Math.min(ev.clientX - offX, window.innerWidth - 120)) + 'px';
+        el.style.top = Math.max(0, Math.min(ev.clientY - offY, window.innerHeight - 60)) + 'px';
+      };
+      const up = () => {
+        bar.removeEventListener('pointermove', move);
+        bar.removeEventListener('pointerup', up);
+      };
+      bar.addEventListener('pointermove', move);
+      bar.addEventListener('pointerup', up);
+    });
+
+    bar.addEventListener('dblclick', (e) => {
+      if (!e.target.closest('button')) toggleMax(el);
+    });
+
+    el.querySelector('[data-act="min"]').addEventListener('click', () => {
+      el.classList.add('minimized');
+      const btn = taskButtonsEl.querySelector('[data-app="' + id + '"]');
+      if (btn) { btn.classList.add('minimized'); btn.classList.remove('active'); }
+    });
+    el.querySelector('[data-act="max"]').addEventListener('click', () => toggleMax(el));
+    el.querySelector('[data-act="close"]').addEventListener('click', () => closeApp(id));
+
+    el.addEventListener('click', (e) => {
+      const tab = e.target.closest('[data-tab]');
+      if (tab) {
+        const scope = tab.closest('.window-body');
+        scope.querySelectorAll('[data-tab]').forEach(t => t.classList.toggle('active', t === tab));
+        scope.querySelectorAll('[data-panel]').forEach(p => p.classList.toggle('active', p.dataset.panel === tab.dataset.tab));
+      }
+      const slide = e.target.closest('[data-slide]');
+      if (slide && el.contains(slide)) { showCertSlide(el, Number(slide.dataset.slide)); return; }
+      const nav = e.target.closest('[data-cert-nav]');
+      if (nav) { showCertSlide(el, Number(el.dataset.slide || 0) + (nav.dataset.certNav === 'next' ? 1 : -1)); return; }
+      const launch = e.target.closest('[data-app]');
+      if (launch && launch !== el) openApp(launch.dataset.app);
+    });
+
+    if (id === 'certificates') {
+      el.querySelectorAll('[data-cert-nav]').forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          showCertSlide(el, Number(el.dataset.slide || 0) + (btn.dataset.certNav === 'next' ? 1 : -1));
+        });
+      });
+      el.addEventListener('keydown', e => {
+        if (e.target.matches('input, textarea')) return;
+        if (e.key === 'ArrowRight') { e.preventDefault(); showCertSlide(el, Number(el.dataset.slide || 0) + 1); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); showCertSlide(el, Number(el.dataset.slide || 0) - 1); }
+      });
+    }
+  }
+
+  function toggleMax(el) {
+    el.classList.toggle('maximized');
+    const btn = el.querySelector('[data-act="max"]');
+    if (btn) btn.textContent = el.classList.contains('maximized') ? '❐' : '□';
+  }
+
+  /* =====================================================================
+     DESKTOP / START MENU / CONTEXT MENU
+     ===================================================================== */
+  document.getElementById('desktopIcons').addEventListener('click', e => {
+    const b = e.target.closest('[data-app]');
+    if (b) openApp(b.dataset.app);
+  });
+  document.getElementById('termQuickBtn').addEventListener('click', () => openApp('terminal'));
+
+  const startBtn = document.getElementById('startBtn');
+  const startMenu = document.getElementById('startMenu');
+  const startSearch = document.getElementById('startSearch');
+  const quickSearch = document.getElementById('quickSearch');
+
+  function setStart(open) {
+    startMenu.classList.toggle('open', open);
+    startBtn.classList.toggle('active', open);
+    startBtn.setAttribute('aria-expanded', String(open));
+    if (open) { startSearch.value = ''; filterApps(''); startSearch.focus(); }
+  }
+  startBtn.addEventListener('click', e => { e.stopPropagation(); setStart(!startMenu.classList.contains('open')); });
+
+  function filterApps(q) {
+    const needle = q.trim().toLowerCase();
+    document.querySelectorAll('#appList .app-item').forEach(item => {
+      item.classList.toggle('hidden', needle ? !item.textContent.toLowerCase().includes(needle) : false);
+    });
+  }
+  startSearch.addEventListener('input', () => filterApps(startSearch.value));
+  quickSearch.addEventListener('input', () => {
+    setStart(true);
+    startSearch.value = quickSearch.value;
+    filterApps(quickSearch.value);
+  });
+
+  startMenu.addEventListener('click', e => {
+    const url = e.target.closest('[data-url]')?.dataset.url;
+    if (url) { window.open(url, '_blank', 'noopener'); setStart(false); return; }
+    const app = e.target.closest('[data-app]')?.dataset.app;
+    if (app) { openApp(app); setStart(false); }
+  });
+  document.getElementById('lockBtn').addEventListener('click', () => { setStart(false); openLock(); });
+
+  const contextMenu = document.getElementById('contextMenu');
+  document.getElementById('site').addEventListener('contextmenu', e => {
+    if (e.target.closest('.window')) return;
+    e.preventDefault();
+    contextMenu.style.left = Math.min(e.clientX, window.innerWidth - 200) + 'px';
+    contextMenu.style.top = Math.min(e.clientY, window.innerHeight - 220) + 'px';
+    contextMenu.classList.add('open');
+  });
+  contextMenu.addEventListener('click', e => {
+    const action = e.target.closest('[data-ctx]')?.dataset.ctx;
+    if (!action) return;
+    contextMenu.classList.remove('open');
+    if (APPS[action]) openApp(action);
+    if (action === 'refresh') location.reload();
+    if (action === 'lock') openLock();
+    if (action === 'theme') document.getElementById('site').classList.toggle('alt-wallpaper');
+  });
+
+  document.addEventListener('click', e => {
+    if (!e.target.closest('#startMenu') && !e.target.closest('#startBtn')) setStart(false);
+    if (!e.target.closest('#contextMenu')) contextMenu.classList.remove('open');
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { setStart(false); contextMenu.classList.remove('open'); }
+  });
+  document.addEventListener('pointerdown', e => {
+    if (e.target.id === 'site' || e.target.classList.contains('hint')) {
+      document.querySelectorAll('.dicon').forEach(d => d.style.outline = '');
+    }
+  });
+
+  /* =====================================================================
+     TERMINAL
+     ===================================================================== */
+  const TERM_COMMANDS = {
+    help: () => [
+      'Available commands:',
+      '  about        profile summary',
+      '  skills       technical skills',
+      '  languages    languages I know (no ratings)',
+      '  projects     list of projects',
+      '  certificates open the certificate slide viewer',
+      '  hackathons   list of hackathons',
+      '  resume       open the CV window',
+      '  contact      email, phone and links',
+      '  open <app>   open a window (about, skills, projects, certificates, hackathons, resume, contact, computer, terminal)',
+      '  github       open GitHub profile in a new tab',
+      '  linkedin     open LinkedIn in a new tab',
+      '  cv           open the CV PDF in a new tab',
+      '  whoami       current user',
+      '  ls           list desktop items',
+      '  date         current date and time',
+      '  clear        clear the screen',
+      '  exit         close this terminal'
+    ],
+    about: () => [ME.name + ' — ' + ME.role, ME.study, ME.objective],
+    whoami: () => ['thatayaone (' + ME.name + ')'],
+    languages: () => ['Languages I know: ' + LANGUAGES.join(', ')],
+    skills: () => ['Languages: ' + LANGUAGES.join(', '), ...SKILL_GROUPS.flatMap(([g, items]) => [g + ':', '  ' + items.join(', ')])],
+    projects: () => PROJECTS.map((p, i) => (i + 1) + '. ' + p.name + ' — ' + p.meta),
+    certificates: () => { openApp('certificates'); return ['Opening certificate viewer…']; },
+    hackathons: () => HACKATHONS.map(h => h.name + ' — ' + h.result),
+    resume: () => { openApp('resume'); return ['Opening resume…']; },
+    contact: () => { openApp('contact'); return ['Opening contact card…']; },
+    ls: () => ['about.txt', 'skills.exe', 'projects/', 'certificates/', 'hackathons/', 'resume.pdf', 'contact.vcf', 'terminal.exe'],
+    date: () => [new Date().toString()],
+    github: () => { window.open(ME.github, '_blank', 'noopener'); return ['Opening ' + ME.github]; },
+    linkedin: () => { window.open(ME.linkedin, '_blank', 'noopener'); return ['Opening LinkedIn…']; },
+    cv: () => { window.open('./Thatayaone_Rapetsoa_CV.pdf', '_blank'); return ['Opening CV PDF…']; },
+    exit: () => { closeApp('terminal'); return []; }
+  };
+
+  function termPrint(el, text, cls) {
+    const line = document.createElement('div');
+    line.className = 'term-line' + (cls ? ' ' + cls : '');
+    line.textContent = text;
+    el.appendChild(line);
+    el.scrollTop = el.scrollHeight;
+  }
+
+  const termHistory = [];
+  let histIndex = 0;
+
+  document.getElementById('windows').addEventListener('keydown', e => {
+    if (!e.target.classList.contains('term-input')) return;
+    if (e.key !== 'Enter' && e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+    const input = e.target;
+    const out = input.closest('.term').querySelector('#termOut');
+
+    if (e.key === 'Enter') {
+      const raw = input.value.trim();
+      termPrint(out, 'C:\\Users\\thatayaone> ' + raw);
+      input.value = '';
+      if (!raw) return;
+      termHistory.push(raw); histIndex = termHistory.length;
+      const [cmd, ...args] = raw.toLowerCase().split(/\s+/);
+      if (cmd === 'clear') { out.innerHTML = ''; return; }
+      if (cmd === 'open') {
+        const target = args[0];
+        if (APPS[target]) { openApp(target); termPrint(out, 'Opening ' + target + '…', 'ok'); }
+        else termPrint(out, 'Unknown app: ' + target + '. Try: about, skills, projects, certificates, hackathons, resume, contact, computer', 'warn');
+        return;
+      }
+      if (cmd === 'perfpilot') {
+        window.open(ME.perfpilot, '_blank', 'noopener');
+        termPrint(out, 'Opening PerfPilot repository (2nd place, Sebaka Hackathon)…', 'ok');
+        return;
+      }
+      const fn = TERM_COMMANDS[cmd];
+      if (fn) fn().forEach(l => termPrint(out, l, 'ok'));
+      else termPrint(out, "Command not found: " + cmd + ". Type 'help'.", 'warn');
+      return;
+    }
+
+    if (e.key === 'ArrowUp') { e.preventDefault(); if (histIndex > 0) input.value = termHistory[--histIndex] || ''; }
+    if (e.key === 'ArrowDown') { e.preventDefault(); if (histIndex < termHistory.length - 1) input.value = termHistory[++histIndex] || ''; else { histIndex = termHistory.length; input.value = ''; } }
+  });
+
+  // Seed the terminal the first time it is opened.
+  const originalOpenApp = openApp;
+  openApp = function (id) {
+    originalOpenApp(id);
+    if (id === 'terminal') {
+      const el = windows.get(id);
+      const out = el?.querySelector('#termOut');
+      if (out && !out.dataset.seeded) {
+        out.dataset.seeded = '1';
+        termPrint(out, 'Portfolio Terminal v1.0 — Thatayaone Rapetsoa', 'ok');
+        termPrint(out, "Type 'help' for commands. Try 'open projects' or 'perfpilot'.", 'dim');
+      }
+    }
+  };
+
+  /* =====================================================================
+     LOCK SCREEN
+     ===================================================================== */
+  const lockScreen = document.getElementById('lockScreen');
+  function openLock() { lockScreen.classList.add('open'); setStart(false); }
+  function closeLock() { lockScreen.classList.remove('open'); }
+  lockScreen.addEventListener('click', closeLock);
+  lockScreen.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') closeLock(); });
+
+  /* =====================================================================
+     CLOCK
+     ===================================================================== */
+  function updateClock() {
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    const time = hh + ':' + mm;
+    document.getElementById('clock').textContent = time;
+    document.getElementById('lockClock').textContent = time;
+    document.getElementById('today').textContent = now.toLocaleDateString('en-ZA', { day: '2-digit', month: 'short', year: 'numeric' });
+  }
+  updateClock();
+  setInterval(updateClock, 15000);
+
+  /* =====================================================================
+     INTRO (real 3D laptop)
+     ===================================================================== */
+  const introEl = document.getElementById('intro');
+  const loadingEl = document.getElementById('loading');
+  const skipBtn = document.getElementById('skipBtn');
+  const siteEl = document.getElementById('site');
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const PIVOT = new THREE.Vector3(-0.0098, -0.6474, -0.6095);
+  const SCREEN_CENTER = new THREE.Vector3(-0.0098, 0.0148, -0.588);
+  const CLOSED_ANGLE = Math.PI / 2;
+  const OPEN_ANGLE = 0;
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  introEl.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  const FOV_DEG = 36;
+  const LOOK_AT = new THREE.Vector3(0, -0.08, -0.15);
+  const CAM_DIR = new THREE.Vector3(0, 0.22, 3.75).sub(LOOK_AT).normalize();
+  const HALF_H_NEEDED = 0.95;
+  const HALF_W_NEEDED = 1.15;
+  const camera = new THREE.PerspectiveCamera(FOV_DEG, window.innerWidth / window.innerHeight, 0.01, 100);
+
+  function updateCameraFraming() {
+    const aspect = window.innerWidth / window.innerHeight;
+    camera.aspect = aspect;
+    camera.fov = FOV_DEG;
+    camera.updateProjectionMatrix();
+    const fovRad = THREE.MathUtils.degToRad(FOV_DEG);
+    const distForHeight = HALF_H_NEEDED / Math.tan(fovRad / 2);
+    const distForWidth = HALF_W_NEEDED / (Math.tan(fovRad / 2) * aspect);
+    const dist = Math.max(distForHeight, distForWidth) * 1.08;
+    camera.position.copy(LOOK_AT).addScaledVector(CAM_DIR, dist);
+    camera.lookAt(LOOK_AT);
+  }
+  updateCameraFraming();
+
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+  const key = new THREE.DirectionalLight(0xffffff, 2.4);
+  key.position.set(2.4, 3.2, 2.0);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.camera.near = 0.5;
+  key.shadow.camera.far = 8;
+  key.shadow.camera.left = -1.5;
+  key.shadow.camera.right = 1.5;
+  key.shadow.camera.top = 1.5;
+  key.shadow.camera.bottom = -1.5;
+  key.shadow.bias = -0.0015;
+  scene.add(key);
+  const fill = new THREE.DirectionalLight(0xbfd4ff, 0.5);
+  fill.position.set(-2.2, 1.2, 1.0);
+  scene.add(fill);
+  const rim = new THREE.DirectionalLight(0xffd9b0, 0.7);
+  rim.position.set(-0.6, 1.6, -2.4);
+  scene.add(rim);
+  scene.add(new THREE.HemisphereLight(0x2b2f38, 0x08090b, 0.5));
+
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), new THREE.ShadowMaterial({ opacity: 0.38 }));
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.y = -0.695;
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  const pivotGroup = new THREE.Group();
+  pivotGroup.position.copy(PIVOT);
+  pivotGroup.rotation.x = CLOSED_ANGLE;
+  scene.add(pivotGroup);
+
+  const SCREEN_W = 1.78;
+  const SCREEN_H = 1.15;
+  const screenLocal = SCREEN_CENTER.clone().sub(PIVOT);
+  screenLocal.y -= 0.03;
+  screenLocal.z += 0.014;
+
+  function buildScreenCanvas() {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1280; canvas.height = 827;
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width, h = canvas.height;
+
+    ctx.fillStyle = '#08090b';
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.fillStyle = 'rgba(255,255,255,0.5)';
+    const rand = mulberry32(7);
+    for (let i = 0; i < 90; i++) {
+      const x = rand() * w, y = rand() * (h * 0.75);
+      const r = rand() * 1.1 + 0.3;
+      ctx.globalAlpha = 0.25 + rand() * 0.5;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    ctx.fillStyle = 'rgba(255,255,255,0.55)';
+    const waveTop = h * 0.62, waveH = h * 0.22, cols = 70, rows = 5;
+    for (let r2 = 0; r2 < rows; r2++) {
+      for (let c = 0; c < cols; c++) {
+        const px = (w * 0.12) + (c / cols) * (w * 0.62);
+        const t = c / cols;
+        const py = waveTop + waveH * 0.5 * Math.sin(t * Math.PI * 2.4 + r2 * 0.6) * (0.4 + 0.6 * Math.sin(t * Math.PI));
+        const yOff = r2 * (waveH / rows) * 0.5;
+        ctx.globalAlpha = 0.10 + 0.22 * Math.sin(t * Math.PI);
+        ctx.beginPath(); ctx.arc(px, py + yOff, 1.1, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+
+    const icons = [
+      ['\u{1F5A5}', 'My Computer'], ['\u{1F4C1}', 'Projects'], ['\u2605', 'Certificates'],
+      ['\u{1F4C4}', 'Resume'], ['\u{1F464}', 'About Me'], ['\u2709', 'Contact'], ['>_', 'Terminal']
+    ];
+    let iy = 78;
+    icons.forEach(([glyph, label]) => {
+      ctx.strokeStyle = 'rgba(233,231,224,0.85)';
+      ctx.lineWidth = 1.3;
+      roundRect(ctx, 46, iy, 40, 34, 3);
+      ctx.stroke();
+      ctx.fillStyle = '#e9e7e0';
+      ctx.font = '15px "Segoe UI Symbol", Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(glyph, 66, iy + 22);
+      ctx.font = '400 12px "JetBrains Mono", "Courier New", monospace';
+      ctx.globalAlpha = 0.85;
+      ctx.fillText(label, 66, iy + 52);
+      ctx.globalAlpha = 1;
+      ctx.textAlign = 'left';
+      iy += 78;
+    });
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#e9e7e0';
+    ctx.font = '700 46px "JetBrains Mono", monospace';
+    spacedText(ctx, 'THATAYAONE', w * 0.46, 210, 6);
+    ctx.font = '400 20px "JetBrains Mono", monospace';
+    ctx.fillStyle = '#9a9ea6';
+    spacedText(ctx, 'RAPETSOA', w * 0.46, 246, 9);
+    ctx.font = '400 15px "JetBrains Mono", monospace';
+    ctx.fillStyle = '#9fd0ff';
+    spacedText(ctx, 'SOFTWARE ENGINEER', w * 0.46, 282, 3);
+    ctx.fillStyle = '#9a9ea6';
+    ctx.fillText('Code. Build. Solve.', w * 0.46, 322);
+    ctx.fillText('Welcome to my world. \u2588', w * 0.46, 348);
+    ctx.textAlign = 'left';
+
+    drawWindow(ctx, w - 356, 46, 310, 216, 'about.txt', (bx, by, bw) => {
+      ctx.fillStyle = '#e9e7e0';
+      ctx.font = '700 13px "JetBrains Mono", monospace';
+      ctx.fillText('ABOUT ME', bx, by + 16);
+      ctx.strokeStyle = 'rgba(233,231,224,0.3)';
+      ctx.beginPath(); ctx.moveTo(bx, by + 26); ctx.lineTo(bx + 70, by + 26); ctx.stroke();
+      ctx.font = '400 12.5px "JetBrains Mono", monospace';
+      ctx.globalAlpha = 0.9;
+      wrapText(ctx, 'Software engineering candidate in Java, Python and C#. Built PerfPilot — 2nd place at the Sebaka Hackathon.', bx, by + 48, bw, 18);
+      ctx.globalAlpha = 0.6;
+      ctx.fillText('WeThinkCode_ | NQF Level 6', bx, by + 122);
+      ctx.globalAlpha = 0.9;
+      wrapText(ctx, 'Open to software development, QA and testing roles.', bx, by + 148, bw, 18);
+      ctx.globalAlpha = 1;
+    });
+
+    const skillsY = 46 + 216 + 26;
+    drawWindow(ctx, w - 356, skillsY, 310, 208, 'languages.txt', (bx, by, bw) => {
+      ctx.fillStyle = '#9fd0ff';
+      ctx.font = '700 12.5px "JetBrains Mono", monospace';
+      ctx.fillText('LANGUAGES I KNOW', bx, by + 16);
+      ctx.font = '400 12px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#e9e7e0';
+      LANGUAGES.forEach((lang, i) => {
+        const col = i % 2, row = Math.floor(i / 2);
+        ctx.fillText('· ' + lang, bx + col * (bw / 2), by + 46 + row * 26);
+      });
+      ctx.fillStyle = '#9a9ea6';
+      ctx.font = '400 11px "JetBrains Mono", monospace';
+      ctx.fillText('No ratings — just what I work with.', bx, by + 156);
+    });
+
+    const tbY = h - 46;
+    ctx.fillStyle = '#0c0d10';
+    ctx.fillRect(0, tbY, w, 46);
+    ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+    ctx.beginPath(); ctx.moveTo(0, tbY); ctx.lineTo(w, tbY); ctx.stroke();
+    ctx.fillStyle = '#e9e7e0';
+    ctx.font = '400 13px "JetBrains Mono", monospace';
+    ctx.fillText('\u229E Start', 40, tbY + 28);
+    const tItems = ['Projects', 'Terminal', 'About', 'Contact'];
+    let tx = 150;
+    tItems.forEach((label) => {
+      ctx.globalAlpha = 0.85;
+      ctx.fillText(label, tx, tbY + 28);
+      ctx.globalAlpha = 1;
+      tx += ctx.measureText(label).width + 34;
+    });
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    ctx.fillStyle = '#9a9ea6';
+    ctx.textAlign = 'right';
+    ctx.fillText(hh + ':' + mm, w - 40, tbY + 22);
+    ctx.font = '400 11px "JetBrains Mono", monospace';
+    ctx.fillText(now.toLocaleDateString('en-ZA', { day: '2-digit', month: '2-digit', year: 'numeric' }), w - 40, tbY + 36);
+    ctx.textAlign = 'left';
+
+    return canvas;
+  }
+
+  function drawWindow(ctx, x, y, w, h, title, drawBody) {
+    ctx.fillStyle = '#0d0f13';
+    ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+    ctx.lineWidth = 1;
+    roundRect(ctx, x, y, w, h, 4); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+    ctx.beginPath(); ctx.moveTo(x, y + 30); ctx.lineTo(x + w, y + 30); ctx.stroke();
+    ctx.fillStyle = '#e9e7e0';
+    ctx.font = '400 12.5px "JetBrains Mono", monospace';
+    ctx.globalAlpha = 0.9;
+    ctx.fillText(title, x + 12, y + 20);
+    ctx.globalAlpha = 0.6;
+    ctx.textAlign = 'right';
+    ctx.fillText('\u2012  \u25A1  \u00D7', x + w - 12, y + 20);
+    ctx.textAlign = 'left';
+    ctx.globalAlpha = 1;
+    drawBody(x + 16, y + 30, w - 32);
+  }
+
+  function spacedText(ctx, text, cx, y, spacing) {
+    const widths = [...text].map((ch) => ctx.measureText(ch).width);
+    const total = widths.reduce((a, b) => a + b, 0) + spacing * (text.length - 1);
+    let x = cx - total / 2;
+    const prevAlign = ctx.textAlign;
+    ctx.textAlign = 'left';
+    [...text].forEach((ch, i) => { ctx.fillText(ch, x, y); x += widths[i] + spacing; });
+    ctx.textAlign = prevAlign;
+  }
+
+  function mulberry32(seed) {
+    return function () {
+      seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+    const words = text.split(' ');
+    let line = '', cy = y;
+    for (const word of words) {
+      const test = line + word + ' ';
+      if (ctx.measureText(test).width > maxWidth && line) {
+        ctx.fillText(line, x, cy);
+        line = word + ' ';
+        cy += lineHeight;
+      } else { line = test; }
+    }
+    ctx.fillText(line, x, cy);
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  const screenMat = new THREE.MeshBasicMaterial({ color: 0x000000, toneMapped: false, transparent: true, opacity: 0 });
+  const screenPlane = new THREE.Mesh(new THREE.PlaneGeometry(SCREEN_W, SCREEN_H), screenMat);
+  screenPlane.position.copy(screenLocal);
+  pivotGroup.add(screenPlane);
+
+  document.fonts.ready.then(() => {
+    const tex = new THREE.CanvasTexture(buildScreenCanvas());
+    tex.colorSpace = THREE.SRGBColorSpace;
+    screenMat.map = tex;
+    screenMat.color.set(0xffffff);
+    screenMat.needsUpdate = true;
+  });
+
+  let modelReady = false;
+  new GLTFLoader().load(
+    './laptop_model.glb',
+    (gltf) => {
+      const root = gltf.scene;
+      const lid = root.getObjectByName('lid_alu');
+      const baseAlu = root.getObjectByName('base_alu');
+      const baseKeys = root.getObjectByName('base_keys');
+      [baseAlu, baseKeys].forEach((m) => {
+        if (!m) return;
+        m.castShadow = true; m.receiveShadow = true; scene.add(m);
+      });
+      if (lid) { lid.position.set(0, 0, 0); lid.castShadow = true; lid.receiveShadow = true; pivotGroup.add(lid); }
+      modelReady = true;
+      loadingEl.classList.add('hide');
+      if (!prefersReduced) startSequence();
+      else jumpToOpenAndReveal();
+    },
+    undefined,
+    (err) => {
+      console.error('Failed to load laptop_model.glb — serve over http(s), not file://', err);
+      loadingEl.textContent = 'Could not load laptop_model.glb — serve this page over http(s), not file://';
+      loadingEl.style.color = 'rgba(255,157,77,0.8)';
+      setTimeout(() => revealSite(true), 2200);
+    }
+  );
+
+  let zoomStarted = false;
+  function resize() {
+    if (!zoomStarted) updateCameraFraming();
+    else { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); }
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  }
+  window.addEventListener('resize', resize);
+
+  function render() { renderer.render(scene, camera); requestAnimationFrame(render); }
+  render();
+
+  function easeInOutCubic(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+  function easeInCubic(t) { return t * t * t; }
+  function tween(duration, onUpdate, onComplete) {
+    const start = performance.now();
+    function step(now) {
+      const t = Math.min(1, (now - start) / duration);
+      onUpdate(t);
+      if (t < 1) requestAnimationFrame(step);
+      else if (onComplete) onComplete();
+    }
+    requestAnimationFrame(step);
+  }
+
+  let sequenceStarted = false;
+  function startSequence() {
+    if (sequenceStarted) return;
+    sequenceStarted = true;
+    setTimeout(() => {
+      tween(2300, (t) => {
+        const e = easeInOutCubic(t);
+        pivotGroup.rotation.x = CLOSED_ANGLE + (OPEN_ANGLE - CLOSED_ANGLE) * e;
+        if (t > 0.55) screenMat.opacity = Math.min(1, (t - 0.55) / 0.35);
+      }, () => { setTimeout(zoomIntoScreen, 650); });
+    }, 900);
+  }
+
+  function zoomIntoScreen() {
+    zoomStarted = true;
+    skipBtn.classList.add('hide');
+    const camStart = camera.position.clone();
+    const camEnd = SCREEN_CENTER.clone().add(new THREE.Vector3(0, 0.02, 0.22));
+    tween(1250, (t) => {
+      const e = easeInCubic(t);
+      camera.position.lerpVectors(camStart, camEnd, e);
+      camera.lookAt(SCREEN_CENTER);
+      if (t > 0.35) {
+        const fade = (t - 0.35) / 0.65;
+        siteEl.style.opacity = String(fade);
+        siteEl.classList.add('show');
+      }
+    }, () => revealSite(true));
+  }
+
+  function finishIntro() {
+    introEl.classList.add('hide');
+    setTimeout(() => { introEl.style.display = 'none'; }, 650);
+  }
+
+  let revealed = false;
+  function jumpToOpenAndReveal() {
+    pivotGroup.rotation.x = OPEN_ANGLE;
+    screenMat.opacity = 1;
+    revealSite(true);
+  }
+
+  function revealSite(instant) {
+    siteEl.classList.add('show');
+    skipBtn.classList.add('hide');
+    if (!revealed) {
+      revealed = true;
+      setTimeout(() => { openApp('about'); openApp('skills'); openApp('terminal'); }, instant ? 80 : 500);
+    }
+    if (instant) finishIntro();
+    else setTimeout(finishIntro, 900);
+  }
+
+  skipBtn.addEventListener('click', () => {
+    if (modelReady) { pivotGroup.rotation.x = OPEN_ANGLE; screenMat.opacity = 1; }
+    revealSite(false);
+  });
+</script>
+</body>
+</html>
